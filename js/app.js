@@ -24,11 +24,7 @@ Sahil 💗`,
 };
 
 /* ADD YOUR OWN PHOTO PATHS AND CAPTIONS */
-const PHOTOS=[
- {src:"photos/photo1.jpg",caption:"A beautiful memory 💗"},
- {src:"photos/photo2.jpg",caption:"A special moment 🌸"},
- {src:"photos/photo3.jpg",caption:"A memory to remember ✨"}
-];
+const PHOTOS=[]; // Existing sample photos removed. New memories can still be pinned by visitors.
 
 /* ADD YOUR OWN VIDEO PATHS AND CAPTIONS */
 const VIDEOS=[
@@ -529,19 +525,23 @@ function openMemoryDatabase(){
 async function loadSavedMemories(){
  try{
   const db=await openMemoryDatabase();
-  const records=await new Promise((resolve,reject)=>{
-   const tx=db.transaction("memories","readonly"),request=tx.objectStore("memories").getAll();
-   request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error);
-  });
-  const removedSources=getRemovedDefaultMemorySources();
-  for(let i=PHOTOS.length-1;i>=0;i--){if(removedSources.includes(PHOTOS[i].src))PHOTOS.splice(i,1)}
-  records.forEach(record=>{
-   if(!record.image)return;
-   const src=URL.createObjectURL(record.image);
-   PHOTOS.push({id:record.id,src,caption:record.caption,date:record.date,note:record.story,story:record.story,location:record.location,author:record.author,localMemory:true});
-  });
-  db.close();buildMemoryWall();startMemoryWallWind();
- }catch(error){console.warn("Saved memories could not be loaded:",error);startMemoryWallWind()}
+  const clearedFlag="sahils-love-existing-memory-photos-cleared-v1";
+  /* One-time cleanup: remove photos that were already saved before this update.
+     New photos pinned after this cleanup will continue to persist normally. */
+  if(localStorage.getItem(clearedFlag)!=="yes"){
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction("memories","readwrite");
+    tx.objectStore("memories").clear();
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+   });
+   localStorage.setItem(clearedFlag,"yes");
+  }
+  db.close();
+  buildMemoryWall();buildTimeline();renderCinemaSlide();buildMemoryManager();startMemoryWallWind();
+ }catch(error){
+  console.warn("Saved memories cleanup could not complete:",error);
+  buildMemoryWall();buildTimeline();buildMemoryManager();startMemoryWallWind();
+ }
 }
 function togglePinMemoryForm(){
  const form=document.getElementById("pinMemoryForm");

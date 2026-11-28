@@ -503,7 +503,7 @@ async function removeMemory(photo){
   PHOTOS.splice(index,1);
   if(viewerIndex>=PHOTOS.length)viewerIndex=Math.max(0,PHOTOS.length-1);
   if(photo.localMemory&&photo.src.startsWith("blob:"))URL.revokeObjectURL(photo.src);
-  buildMemoryWall();buildTimeline();renderCinemaSlide();buildMemoryManager();
+  buildMemoryWall();buildTimeline();renderCinemaSlide();buildMemoryManager();refreshNewFeatures();
   if(document.getElementById("pinMemoryStatus"))document.getElementById("pinMemoryStatus").textContent="Memory removed.";
   return true;
  }catch(error){
@@ -569,7 +569,7 @@ document.getElementById("pinMemoryForm").addEventListener("submit",async event=>
   db.close();
   const src=URL.createObjectURL(file);
   PHOTOS.push({id:savedId,src,caption:record.caption,date:record.date,note:record.story,story:record.story,location:record.location,author:record.author,localMemory:true});
-  buildMemoryWall();startMemoryWallWind();
+  buildMemoryWall();startMemoryWallWind();refreshNewFeatures();
   document.getElementById("pinMemoryForm").reset();
   status.textContent="Pinned to the memory rope. It will stay in this browser after refresh.";
  }catch(error){console.error(error);status.textContent="Could not save this photo. Browser storage may be full or unavailable."}
@@ -592,7 +592,8 @@ function updateEventCountdowns(){COUNTDOWN_EVENTS.forEach((event,i)=>{const el=d
 function updateGiftLock(){const button=document.getElementById("mysteryGiftButton");if(!button)return;const unlocked=isCountdownComplete();button.disabled=!unlocked;document.getElementById("giftLockText").textContent=unlocked?"The countdown is complete. Your mystery gift is ready.":"This gift stays locked until the main countdown finishes."}
 function openMysteryGift(){if(!isCountdownComplete()){updateGiftLock();return}document.getElementById("mysteryGiftReveal").hidden=false;document.getElementById("mysteryGiftMessage").textContent=SETTINGS.SPECIAL_MESSAGE;document.getElementById("mysteryGiftButton").disabled=true}
 syncMusicToggle(true);
-buildMemoryWall();loadSavedMemories();startMemoryWallWind();buildSecretLetters();buildStarMap();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();
+buildMemoryWall();loadSavedMemories();startMemoryWallWind();buildSecretLetters();buildStarMap();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();refreshNewFeatures();
+try{const savedMood=localStorage.getItem("sahils-love-mood-v1");if(savedMood)setMood(savedMood)}catch(error){}
 /* Event countdowns use the shared timer below. */
 
 
@@ -684,6 +685,111 @@ const finaleObserver=new MutationObserver(()=>{
 });
 finaleObserver.observe(finaleScreen,{attributes:true,attributeFilter:["class"]});
 
+
+
+/* NEW CREATIVE FEATURES */
+const GENERATED_MESSAGES=[
+ "May today bring a small reason to smile. ✨",
+ "Keep this memory close and keep looking forward.",
+ "A kind thought can brighten an ordinary day.",
+ "Some of the best moments are still ahead.",
+ "You make this little corner of the internet feel special. 💗",
+ "Pause, breathe, and remember how far you have come."
+];
+function buildScrapbook(){
+ const host=document.getElementById("scrapbookPages");if(!host)return;host.replaceChildren();
+ if(!PHOTOS.length){host.textContent="Your scrapbook is ready. Add photos to the PHOTOS collection or pin a memory to see it here.";return}
+ PHOTOS.forEach((photo,index)=>{
+  const page=document.createElement("article");page.className="scrapbook-page";
+  const image=document.createElement("img");image.src=photo.src;image.alt=photo.caption||"Scrapbook memory";
+  const title=document.createElement("h3");title.textContent=photo.caption||("Memory "+(index+1));
+  const note=document.createElement("p");note.textContent=photo.story||photo.note||"A moment worth keeping.";
+  const date=document.createElement("small");date.textContent=photo.date||"A day to remember";
+  page.append(image,title,note,date);host.append(page);
+ });
+}
+function buildAlbum(){
+ const host=document.getElementById("albumGrid");if(!host)return;host.replaceChildren();
+ if(!PHOTOS.length){host.textContent="No photos yet. Add photos to PHOTOS or pin a memory to build your album.";return}
+ PHOTOS.forEach((photo,index)=>{
+  const card=document.createElement("button");card.type="button";card.className="album-card";
+  const inner=document.createElement("span");inner.className="album-card-inner";
+  const front=document.createElement("span");front.className="album-front";
+  const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Memory";
+  const caption=document.createElement("strong");caption.textContent=photo.caption||("Memory "+(index+1));
+  front.append(img,caption);
+  const back=document.createElement("span");back.className="album-back";
+  const story=document.createElement("span");story.textContent=photo.story||photo.note||"A little moment, saved with care.";
+  back.append(story);inner.append(front,back);card.append(inner);
+  card.addEventListener("click",()=>card.classList.toggle("flipped"));host.append(card);
+ });
+}
+function generateSecretMessage(){
+ const host=document.getElementById("generatedMessage");if(!host)return;
+ let index=Math.floor(Math.random()*GENERATED_MESSAGES.length);
+ if(GENERATED_MESSAGES.length>1&&host.dataset.last!==undefined&&index===Number(host.dataset.last))index=(index+1)%GENERATED_MESSAGES.length;
+ host.dataset.last=String(index);host.textContent=GENERATED_MESSAGES[index];
+ host.classList.remove("message-pop");void host.offsetWidth;host.classList.add("message-pop");
+}
+const CAPSULE_KEY="sahils-love-time-capsule-v1";
+function saveTimeCapsule(){
+ const message=document.getElementById("capsuleMessage").value.trim(),date=document.getElementById("capsuleDate").value,status=document.getElementById("capsuleStatus");
+ if(!message||!date){status.textContent="Enter a message and an unlock date.";return}
+ const unlockAt=new Date(date+"T00:00:00").getTime();
+ if(!Number.isFinite(unlockAt)||unlockAt<=Date.now()){status.textContent="Choose a future date.";return}
+ try{localStorage.setItem(CAPSULE_KEY,JSON.stringify({message,date,unlockAt}));status.textContent="Capsule sealed in this browser.";renderTimeCapsule()}
+ catch(error){status.textContent="Could not save the capsule in this browser."}
+}
+function renderTimeCapsule(){
+ const host=document.getElementById("capsuleReveal");if(!host)return;
+ try{
+  const saved=JSON.parse(localStorage.getItem(CAPSULE_KEY)||"null");
+  if(!saved){host.hidden=true;return}
+  host.hidden=false;
+  if(Date.now()<saved.unlockAt){host.textContent="🔒 Your capsule is sealed until "+saved.date+".";return}
+  host.textContent="🔓 Your message: "+saved.message;
+ }catch(error){host.hidden=true}
+}
+function setMood(mood){
+ const root=document.documentElement;
+ ["mood-pink","mood-violet","mood-blue","mood-gold"].forEach(name=>root.classList.remove(name));
+ if(mood!=="default")root.classList.add("mood-"+mood);
+ document.getElementById("moodStatus").textContent=mood==="default"?"Default atmosphere selected.":mood.charAt(0).toUpperCase()+mood.slice(1)+" atmosphere selected.";
+ try{localStorage.setItem("sahils-love-mood-v1",mood)}catch(error){}
+}
+let visualizerContext=null,visualizerFrame=null,visualizerSource=null;
+async function startMusicVisualizer(){
+ const canvas=document.getElementById("musicVisualizer"),status=document.getElementById("visualizerStatus");
+ if(!canvas)return;
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass){status.textContent="Audio visualizer is not supported in this browser.";return}
+  if(!visualizerContext){
+   visualizerContext=new AudioContextClass();
+   const analyser=visualizerContext.createAnalyser();analyser.fftSize=128;analyser.smoothingTimeConstant=.82;
+   visualizerSource=visualizerContext.createMediaElementSource(music);
+   visualizerSource.connect(analyser);analyser.connect(visualizerContext.destination);
+   canvas._analyser=analyser;
+  }
+  await visualizerContext.resume();
+  const analyser=canvas._analyser,data=new Uint8Array(analyser.frequencyBinCount),ctx=canvas.getContext("2d");
+  if(visualizerFrame)cancelAnimationFrame(visualizerFrame);
+  const draw=()=>{
+   analyser.getByteFrequencyData(data);ctx.clearRect(0,0,canvas.width,canvas.height);
+   const gap=5,barWidth=(canvas.width-gap*(data.length-1))/data.length;
+   data.forEach((value,index)=>{
+    const height=Math.max(4,value/255*(canvas.height-18)),x=index*(barWidth+gap),y=canvas.height-height;
+    const gradient=ctx.createLinearGradient(0,y,0,canvas.height);gradient.addColorStop(0,"#ffd1ec");gradient.addColorStop(1,"#9b75e8");
+    ctx.fillStyle=gradient;ctx.beginPath();ctx.roundRect(x,y,barWidth,height,5);ctx.fill();
+   });
+   visualizerFrame=requestAnimationFrame(draw);
+  };
+  draw();status.textContent="Visualizer running. Play the background music to see the bars respond.";
+ }catch(error){status.textContent="Start the local music first, then try the visualizer again."}
+}
+function refreshNewFeatures(){
+ buildScrapbook();buildAlbum();renderTimeCapsule();
+}
 
 /* REPLAY */
 function restart(){

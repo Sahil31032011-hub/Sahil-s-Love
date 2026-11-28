@@ -439,13 +439,15 @@ function buildMemoryWall(){
   }
   const row=document.createElement("div");row.className="rassi-row "+(direction==="left"?"move-left":"move-right");
   const addCard=(photo,index,copy)=>{
+   const wrap=document.createElement("div");wrap.className="hanging-memory";
    const card=document.createElement("button");card.type="button";card.className="hanging-photo";card.setAttribute("aria-label","Open memory: "+(photo.caption||("Memory "+(index+1))));
    if(copy)card.tabIndex=-1;
    const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Memory";img.loading="lazy";
    const title=document.createElement("strong");title.textContent=photo.caption||("Memory "+(index+1));
    const date=document.createElement("small");date.textContent=photo.date||("Memory "+(index+1));
    card.append(img,title,date);card.addEventListener("click",()=>openViewer(photo.src,photo.caption||"Memory"));
-   row.appendChild(card);
+   const remove=document.createElement("button");remove.type="button";remove.className="remove-memory-btn";remove.textContent="×";remove.title="Remove this memory";remove.setAttribute("aria-label","Remove "+(photo.caption||"memory"));remove.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(!copy)removeMemory(photo)});
+   wrap.append(card,remove);row.appendChild(wrap);
   };
   photos.forEach((photo,index)=>addCard(photo,index,false));
   photos.forEach((photo,index)=>addCard(photo,index,true));
@@ -464,6 +466,37 @@ function startMemoryWallWind(){
   setTimeout(()=>document.querySelectorAll("#memoryWall .rassi-track").forEach(track=>track.classList.remove("wind-gust")),2100);
  },11000);
 }
+const REMOVED_DEFAULT_MEMORIES_KEY="sahils-love-removed-default-memories-v1";
+function getRemovedDefaultMemorySources(){
+ try{return JSON.parse(localStorage.getItem(REMOVED_DEFAULT_MEMORIES_KEY)||"[]")}catch(error){return []}
+}
+function removeMemory(photo){
+ if(!photo||!confirm("Remove this photo and its memory details from the Memory Wall?"))return;
+ const finish=()=>{
+  const index=PHOTOS.indexOf(photo);
+  if(index<0)return;
+  PHOTOS.splice(index,1);
+  if(viewerIndex>=PHOTOS.length)viewerIndex=Math.max(0,PHOTOS.length-1);
+  if(photo.localMemory&&photo.src.startsWith("blob:"))URL.revokeObjectURL(photo.src);
+  buildMemoryWall();buildTimeline();renderCinemaSlide();
+  if(document.getElementById("pinMemoryStatus"))document.getElementById("pinMemoryStatus").textContent="Memory removed.";
+ };
+ if(photo.localMemory&&Number.isInteger(photo.id)){
+  openMemoryDatabase().then(db=>new Promise((resolve,reject)=>{
+   const tx=db.transaction("memories","readwrite");
+   tx.objectStore("memories").delete(photo.id);
+   tx.oncomplete=()=>{db.close();resolve()};
+   tx.onerror=()=>{db.close();reject(tx.error)};
+   tx.onabort=()=>{db.close();reject(tx.error)};
+  })).then(finish).catch(error=>{console.error(error);alert("This memory could not be removed from local storage.");});
+ }else{
+  try{
+   const removed=getRemovedDefaultMemorySources();
+   if(!removed.includes(photo.src)){removed.push(photo.src);localStorage.setItem(REMOVED_DEFAULT_MEMORIES_KEY,JSON.stringify(removed))}
+   finish();
+  }catch(error){console.error(error);alert("Your browser could not save this removal. Please check local storage settings.");}
+ }
+}
 const MEMORY_DB_NAME="sahils-love-memories-v1";
 function openMemoryDatabase(){
  return new Promise((resolve,reject)=>{
@@ -481,10 +514,12 @@ async function loadSavedMemories(){
    const tx=db.transaction("memories","readonly"),request=tx.objectStore("memories").getAll();
    request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error);
   });
+  const removedSources=getRemovedDefaultMemorySources();
+  for(let i=PHOTOS.length-1;i>=0;i--){if(removedSources.includes(PHOTOS[i].src))PHOTOS.splice(i,1)}
   records.forEach(record=>{
    if(!record.image)return;
    const src=URL.createObjectURL(record.image);
-   PHOTOS.push({src,caption:record.caption,date:record.date,note:record.story,story:record.story,location:record.location,author:record.author,localMemory:true});
+   PHOTOS.push({id:record.id,src,caption:record.caption,date:record.date,note:record.story,story:record.story,location:record.location,author:record.author,localMemory:true});
   });
   db.close();buildMemoryWall();startMemoryWallWind();
  }catch(error){console.warn("Saved memories could not be loaded:",error);startMemoryWallWind()}
@@ -506,14 +541,15 @@ document.getElementById("pinMemoryForm").addEventListener("submit",async event=>
  status.textContent="Saving your memory...";
  try{
   const db=await openMemoryDatabase();
-  await new Promise((resolve,reject)=>{
+  const savedId=await new Promise((resolve,reject)=>{
    const tx=db.transaction("memories","readwrite");
-   tx.objectStore("memories").add(record);
-   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+   const request=tx.objectStore("memories").add(record);
+   let key=null;request.onsuccess=()=>{key=request.result};
+   tx.oncomplete=()=>resolve(key);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
   });
   db.close();
   const src=URL.createObjectURL(file);
-  PHOTOS.push({src,caption:record.caption,date:record.date,note:record.story,story:record.story,location:record.location,author:record.author,localMemory:true});
+  PHOTOS.push({id:savedId,src,caption:record.caption,date:record.date,note:record.story,story:record.story,location:record.location,author:record.author,localMemory:true});
   buildMemoryWall();startMemoryWallWind();
   document.getElementById("pinMemoryForm").reset();
   status.textContent="Pinned to the memory rope. It will stay in this browser after refresh.";

@@ -363,7 +363,7 @@ const VIDEOS=[
 const MUSIC_FILE="music/lovemusic.mp3";
 
 /* EXTRA CUSTOM SETTINGS */
-const COUNTDOWN_TARGET = "2027-01-01T00:00:00"; // Change to your special date: YYYY-MM-DDTHH:MM:SS
+const COUNTDOWN_TARGET = "2027-01-01T00:00:00+05:30"; // India time; include +05:30 for IST
 const COUNTDOWN_LABEL = "Until a day worth celebrating";
 const MUSIC_PLAYLIST = [
  {src:MUSIC_FILE,title:"Your special song"}
@@ -550,13 +550,24 @@ function buildTimeline(){
 }
 buildTimeline();
 
-/* COUNTDOWN: the special message unlocks only when the target time arrives. */
+/* COUNTDOWN: the special message is locked until the exact target timestamp. */
 document.getElementById("countdownLabel").textContent=COUNTDOWN_LABEL;
 document.getElementById("specialMessageText").textContent=SETTINGS.SPECIAL_MESSAGE;
 let specialMessageUnlocked=false;
 let specialMessageShown=false;
-function showSpecialMessage(forceOpen=false){
- if(!specialMessageUnlocked)return;
+
+function getCountdownTargetMs(){
+ const target=Date.parse(COUNTDOWN_TARGET);
+ return Number.isFinite(target)?target:NaN;
+}
+function isCountdownComplete(){
+ const target=getCountdownTargetMs();
+ return Number.isFinite(target) && Date.now()>=target;
+}
+function showSpecialMessage(){
+ // Re-check the actual target every time; never trust a stale UI flag.
+ if(!isCountdownComplete())return;
+ specialMessageUnlocked=true;
  document.getElementById("specialMessageOverlay").classList.add("open");
  specialMessageShown=true;
 }
@@ -564,21 +575,33 @@ function closeSpecialMessage(){
  document.getElementById("specialMessageOverlay").classList.remove("open");
 }
 function unlockSpecialMessage(){
+ if(!isCountdownComplete())return;
  if(specialMessageUnlocked)return;
  specialMessageUnlocked=true;
  document.getElementById("countdownDone").hidden=false;
  document.getElementById("openSpecialMessageButton").hidden=false;
- if(document.getElementById("countdownScreen").classList.contains("active"))showSpecialMessage(true);
+ if(document.getElementById("countdownScreen").classList.contains("active"))showSpecialMessage();
 }
 function updateCountdown(){
- const target=new Date(COUNTDOWN_TARGET).getTime();
+ const target=getCountdownTargetMs();
+ if(!Number.isFinite(target)){
+  document.getElementById("countdownLabel").textContent="Invalid date. Set COUNTDOWN_TARGET using YYYY-MM-DDTHH:MM:SS+05:30 (India time).";
+  document.getElementById("countdownDone").hidden=true;
+  document.getElementById("openSpecialMessageButton").hidden=true;
+  document.getElementById("specialMessageOverlay").classList.remove("open");
+  return;
+ }
  const remaining=target-Date.now();
- if(!Number.isFinite(target)){document.getElementById("countdownLabel").textContent="Please set a valid COUNTDOWN_TARGET in the code.";return}
  if(remaining<=0){
   ["countDays","countHours","countMinutes","countSeconds"].forEach(id=>document.getElementById(id).textContent="00");
   unlockSpecialMessage();
   return;
  }
+ // Keep the message locked while any time remains.
+ specialMessageUnlocked=false;
+ document.getElementById("countdownDone").hidden=true;
+ document.getElementById("openSpecialMessageButton").hidden=true;
+ document.getElementById("specialMessageOverlay").classList.remove("open");
  const units={countDays:Math.floor(remaining/86400000),countHours:Math.floor(remaining/3600000)%24,countMinutes:Math.floor(remaining/60000)%60,countSeconds:Math.floor(remaining/1000)%60};
  Object.entries(units).forEach(([id,value])=>document.getElementById(id).textContent=String(value).padStart(2,"0"));
 }

@@ -486,31 +486,53 @@ const REMOVED_DEFAULT_MEMORIES_KEY="sahils-love-removed-default-memories-v1";
 function getRemovedDefaultMemorySources(){
  try{return JSON.parse(localStorage.getItem(REMOVED_DEFAULT_MEMORIES_KEY)||"[]")}catch(error){return []}
 }
-function removeMemory(photo){
- if(!photo||!confirm("Remove this photo and its memory details from the Memory Wall?"))return;
- const finish=()=>{
+function buildMemoryManager(){
+ const manager=document.getElementById("memoryManager");
+ if(!manager)return;
+ manager.replaceChildren();
+ const heading=document.createElement("h3");heading.textContent="Manage memories";
+ const note=document.createElement("p");note.className="memory-manager-note";note.textContent="Remove a saved photo here. This only changes this browser/device.";
+ manager.append(heading,note);
+ if(!PHOTOS.length){const empty=document.createElement("p");empty.textContent="No memories to manage.";manager.appendChild(empty);return}
+ PHOTOS.forEach((photo,index)=>{
+  const item=document.createElement("div");item.className="memory-manager-item";
+  const details=document.createElement("div");details.className="memory-manager-details";
+  const name=document.createElement("strong");name.textContent=photo.caption||("Memory "+(index+1));
+  const kind=document.createElement("small");kind.textContent=photo.localMemory?"Uploaded on this device":"Default website photo";
+  details.append(name,kind);
+  const button=document.createElement("button");button.type="button";button.className="memory-manager-remove";button.textContent="Remove";
+  button.addEventListener("click",()=>removeMemory(photo));
+  item.append(details,button);manager.appendChild(item);
+ });
+}
+async function removeMemory(photo){
+ if(!photo||!confirm("Remove this memory from this browser/device?"))return false;
+ try{
+  if(photo.localMemory&&Number.isInteger(photo.id)){
+   const db=await openMemoryDatabase();
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction("memories","readwrite");
+    tx.objectStore("memories").delete(photo.id);
+    tx.oncomplete=()=>{db.close();resolve()};
+    tx.onerror=()=>{db.close();reject(tx.error)};
+    tx.onabort=()=>{db.close();reject(tx.error)};
+   });
+  }else{
+   const removed=getRemovedDefaultMemorySources();
+   if(!removed.includes(photo.src)){removed.push(photo.src);localStorage.setItem(REMOVED_DEFAULT_MEMORIES_KEY,JSON.stringify(removed))}
+  }
   const index=PHOTOS.indexOf(photo);
-  if(index<0)return;
+  if(index<0)return false;
   PHOTOS.splice(index,1);
   if(viewerIndex>=PHOTOS.length)viewerIndex=Math.max(0,PHOTOS.length-1);
   if(photo.localMemory&&photo.src.startsWith("blob:"))URL.revokeObjectURL(photo.src);
-  buildMemoryWall();buildTimeline();renderCinemaSlide();
+  buildMemoryWall();buildTimeline();renderCinemaSlide();buildMemoryManager();
   if(document.getElementById("pinMemoryStatus"))document.getElementById("pinMemoryStatus").textContent="Memory removed.";
- };
- if(photo.localMemory&&Number.isInteger(photo.id)){
-  openMemoryDatabase().then(db=>new Promise((resolve,reject)=>{
-   const tx=db.transaction("memories","readwrite");
-   tx.objectStore("memories").delete(photo.id);
-   tx.oncomplete=()=>{db.close();resolve()};
-   tx.onerror=()=>{db.close();reject(tx.error)};
-   tx.onabort=()=>{db.close();reject(tx.error)};
-  })).then(finish).catch(error=>{console.error(error);alert("This memory could not be removed from local storage.");});
- }else{
-  try{
-   const removed=getRemovedDefaultMemorySources();
-   if(!removed.includes(photo.src)){removed.push(photo.src);localStorage.setItem(REMOVED_DEFAULT_MEMORIES_KEY,JSON.stringify(removed))}
-   finish();
-  }catch(error){console.error(error);alert("Your browser could not save this removal. Please check local storage settings.");}
+  return true;
+ }catch(error){
+  console.error("Memory removal failed:",error);
+  alert("Could not remove this memory. Please check browser storage permissions and try again.");
+  return false;
  }
 }
 const MEMORY_DB_NAME="sahils-love-memories-v1";

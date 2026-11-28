@@ -38,7 +38,7 @@ const VIDEOS=[
 
 /* MUSIC FILE */
 const MUSIC_FILE="music/lovemusic.mp3";
-const SPOTIFY_PLAYLIST_URL=""; // Add your Spotify share link here when ready.
+const SPOTIFY_PLAYLIST_URL="https://open.spotify.com/playlist/5HNN0651C5N5zFp7qcI3vM"; // Connected playlist
 
 /* EXTRA CUSTOM SETTINGS */
 const COUNTDOWN_TARGET = "2027-01-01T00:00:00+05:30"; // India time; include +05:30 for IST

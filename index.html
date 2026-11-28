@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090613">
 <title>A Special Surprise | Built by Sahil</title>
-<link rel="stylesheet" href="css/styles.css?v=20261128-visualizer-fix">
+<link rel="stylesheet" href="css/styles.css?v=20261128-romantic-visualizer">
 </head>
 <body>
 <div id="starField" aria-hidden="true"></div>
@@ -101,7 +101,7 @@
 <section id="timeCapsuleScreen" class="screen"><div class="content"><h2 class="section-title">Time Capsule ⏳</h2><p>Write a note for a future date. It is saved only in this browser.</p><div class="time-capsule-card"><label>Message<textarea id="capsuleMessage" rows="4" maxlength="1000" placeholder="A note for the future..."></textarea></label><label>Unlock date<input id="capsuleDate" type="date"></label><button class="main-btn" onclick="saveTimeCapsule()">SEAL THE CAPSULE</button><p id="capsuleStatus" aria-live="polite"></p><div id="capsuleReveal" class="capsule-reveal" hidden></div></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 <section id="albumScreen" class="screen"><div class="content"><h2 class="section-title">3D Memory Album 🖼️</h2><p>Flip through the photos saved in the memory collection.</p><div id="albumGrid" class="album-grid"></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 <section id="messageGeneratorScreen" class="screen"><div class="content"><h2 class="section-title">Secret Message Generator ✨</h2><p>Reveal a randomly selected note.</p><div class="generated-message-card"><div id="generatedMessage">A little surprise is waiting.</div><button class="main-btn" onclick="generateSecretMessage()">REVEAL A MESSAGE</button></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
-<section id="visualizerScreen" class="screen"><div class="content"><h2 class="section-title">Music Visualizer 🎧</h2><p>Play the local music file to see the sound bars react. Spotify audio cannot be analysed by this page.</p><canvas id="musicVisualizer" class="music-visualizer" width="900" height="260"></canvas><button class="main-btn" onclick="startMusicVisualizer()">PLAY LOCAL MUSIC + START VISUALIZER</button><button class="main-btn" onclick="pauseMusicVisualizer()">PAUSE MUSIC</button><p id="visualizerStatus" aria-live="polite">Press the first button to start the local music and visualizer together.</p><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="visualizerScreen" class="screen"><div class="content romantic-visualizer-content"><h2 class="section-title">A Little Love in Every Beat 💗</h2><p>Soft lights, floating hearts and glowing waves for your favourite Spotify moments.</p><div class="romantic-visualizer-card"><div class="visualizer-kicker">MADE WITH CARE · JUST FOR YOU</div><canvas id="musicVisualizer" class="music-visualizer romantic-music-visualizer" width="900" height="260" aria-label="Animated pink and purple music-inspired light waves"></canvas><div class="visualizer-heartline">♡ &nbsp; Your Love, Sahil &nbsp; ♡</div><p id="visualizerStatus" aria-live="polite">Turn Spotify ON from the Memory Wall to start the romantic animation.</p></div><p class="spotify-note">The animation follows this page's Spotify ON/OFF switch. Spotify audio itself stays private inside its player.</p><div class="controls"><button class="main-btn" onclick="showScreen('memoryWallScreen')">GO TO MEMORY WALL & MUSIC</button><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 <section id="moodScreen" class="screen"><div class="content"><h2 class="section-title">Mood Light 🌈</h2><p>Choose a colour atmosphere for this page.</p><div class="mood-options"><button class="mood-swatch mood-pink" onclick="setMood('pink')">PINK</button><button class="mood-swatch mood-violet" onclick="setMood('violet')">VIOLET</button><button class="mood-swatch mood-blue" onclick="setMood('blue')">BLUE</button><button class="mood-swatch mood-gold" onclick="setMood('gold')">GOLD</button><button class="mood-swatch mood-reset" onclick="setMood('default')">RESET</button></div><p id="moodStatus">Default atmosphere selected.</p><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 
 <section id="finalScreen" class="screen"><div id="finaleBurst" class="finale-burst" aria-hidden="true"></div><div class="heart">💖</div><h1 class="glow">The End?</h1><p id="finalMessage"></p>
@@ -146,6 +146,6 @@
 </div>
 
 <div id="globalSpotifyDock" class="global-spotify-dock" aria-label="Background Spotify player"></div>
-<script src="js/app.js?v=20261128-signature-animation"></script>
+<script src="js/app.js?v=20261128-romantic-visualizer"></script>
 </body>
 </html>

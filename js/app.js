@@ -757,35 +757,43 @@ function setMood(mood){
  document.getElementById("moodStatus").textContent=mood==="default"?"Default atmosphere selected.":mood.charAt(0).toUpperCase()+mood.slice(1)+" atmosphere selected.";
  try{localStorage.setItem("sahils-love-mood-v1",mood)}catch(error){}
 }
-let visualizerContext=null,visualizerFrame=null,visualizerSource=null;
+let visualizerContext=null,visualizerFrame=null,visualizerSource=null,visualizerAnalyser=null;
 async function startMusicVisualizer(){
  const canvas=document.getElementById("musicVisualizer"),status=document.getElementById("visualizerStatus");
- if(!canvas)return;
+ if(!canvas||!status)return;
  try{
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass){status.textContent="Audio visualizer is not supported in this browser.";return}
+  if(!AudioContextClass){status.textContent="This browser does not support the Web Audio visualizer.";return}
   if(!visualizerContext){
    visualizerContext=new AudioContextClass();
-   const analyser=visualizerContext.createAnalyser();analyser.fftSize=128;analyser.smoothingTimeConstant=.82;
+   visualizerAnalyser=visualizerContext.createAnalyser();visualizerAnalyser.fftSize=128;visualizerAnalyser.smoothingTimeConstant=.72;
    visualizerSource=visualizerContext.createMediaElementSource(music);
-   visualizerSource.connect(analyser);analyser.connect(visualizerContext.destination);
-   canvas._analyser=analyser;
+   visualizerSource.connect(visualizerAnalyser);visualizerAnalyser.connect(visualizerContext.destination);
   }
   await visualizerContext.resume();
-  const analyser=canvas._analyser,data=new Uint8Array(analyser.frequencyBinCount),ctx=canvas.getContext("2d");
+  if(music.error)throw new Error("Missing local audio file");
+  await music.play();
   if(visualizerFrame)cancelAnimationFrame(visualizerFrame);
+  const data=new Uint8Array(visualizerAnalyser.frequencyBinCount),ctx=canvas.getContext("2d");
   const draw=()=>{
-   analyser.getByteFrequencyData(data);ctx.clearRect(0,0,canvas.width,canvas.height);
+   if(!visualizerContext||visualizerContext.state!=="running")return;
+   visualizerAnalyser.getByteFrequencyData(data);ctx.clearRect(0,0,canvas.width,canvas.height);
    const gap=5,barWidth=(canvas.width-gap*(data.length-1))/data.length;
    data.forEach((value,index)=>{
     const height=Math.max(4,value/255*(canvas.height-18)),x=index*(barWidth+gap),y=canvas.height-height;
     const gradient=ctx.createLinearGradient(0,y,0,canvas.height);gradient.addColorStop(0,"#ffd1ec");gradient.addColorStop(1,"#9b75e8");
-    ctx.fillStyle=gradient;ctx.beginPath();ctx.roundRect(x,y,barWidth,height,5);ctx.fill();
+    ctx.fillStyle=gradient;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,barWidth,height,5);else ctx.rect(x,y,barWidth,height);ctx.fill();
    });
    visualizerFrame=requestAnimationFrame(draw);
   };
-  draw();status.textContent="Visualizer running. Play the background music to see the bars respond.";
- }catch(error){status.textContent="Start the local music first, then try the visualizer again."}
+  draw();status.textContent="Local music is playing and the visualizer is active.";
+ }catch(error){
+  status.textContent=error&&error.name==="NotAllowedError"?"Allow audio playback in your browser, then press play again.":"Could not play music/lovemusic.mp3. Check that this file exists in the GitHub repository.";
+ }
+}
+function pauseMusicVisualizer(){
+ music.pause();if(visualizerFrame){cancelAnimationFrame(visualizerFrame);visualizerFrame=null}
+ const status=document.getElementById("visualizerStatus");if(status)status.textContent="Music paused. Press PLAY LOCAL MUSIC + START VISUALIZER to resume.";
 }
 function refreshNewFeatures(){
  buildScrapbook();buildAlbum();renderTimeCapsule();
@@ -891,39 +899,3 @@ function startYourLoveSahilAnimation(){
 }
 startYourLoveSahilAnimation();
 
-/* ULTIMATE SURPRISE HUB — 52 interactive mini experiences. */
-const SURPRISE_HUB_FEATURES=[["Memory Spark","Memories","Reveal a warm memory prompt.","Think of one small moment that made an ordinary day better."],["Photo Story Starter","Memories","Get a caption idea for a photo.","A tiny moment, a lasting memory."],["Memory Time Machine","Memories","Travel to a moment in your imagination.","Picture a favourite day. What sound do you remember first?"],["Postcard Writer","Creativity","Open a postcard writing prompt.","Write three lines to your future self about what you hope to learn."],["Memory Detective","Games","Solve a tiny observation challenge.","Name three details you remember from a favourite place."],["Story Spinner","Creativity","Generate a story opening.","The old photograph had one detail nobody had noticed..."],["Dream Map","Future","Turn a dream into a first step.","Write one dream, then name one small action you can take this week."],["Kindness Note","Kindness","Reveal a thoughtful note.","A little kindness can make an ordinary day feel lighter."],["Compliment Studio","Kindness","Create a positive message.","Your curiosity and effort are worth appreciating."],["Gratitude Jar","Kindness","Find a gratitude prompt.","Name one person, place or experience you appreciate today."],["Star Wish","Future","Make a quiet wish.","Choose a hope for the future and one practical step toward it."],["Colour Mood","Creativity","Discover a colour for your page.","Today's palette: lavender, rose and midnight blue."],["Lucky Number","Games","Generate a random number.","Your number is ready."],["Virtual Dice","Games","Roll a six-sided die.","Your roll is ready."],["Coin Flip","Games","Flip a virtual coin.","The coin has landed."],["Quick Riddle","Games","Try a short riddle.","What has keys but cannot open locks? A piano."],["Word of the Day","Creativity","Discover an uplifting word.","Resilience — the ability to adapt and keep learning."],["Mini Quiz","Games","Test your observation.","Which is larger: a gigabyte or a megabyte? A gigabyte."],["Focus Sprint","Future","Set a short focus goal.","Choose one small task and give it your full attention for five minutes."],["Study Break","Future","Get a screen-break reminder.","Look away from the screen, stretch gently and rest your eyes."],["Calm Minute","Kindness","Take a quiet pause.","Breathe normally and notice five things around you."],["Future Letter","Future","Write a note to your future self.","What would you like to thank your future self for doing?"],["Bucket List","Future","Add an idea to your life list.","Learn a new skill, visit a new place or create something original."],["Adventure Picker","Games","Choose a safe mini adventure.","Try drawing something from memory or learning one new fact."],["Creative Challenge","Creativity","Get a creative task.","Invent a new name for a constellation and sketch its shape."],["Emoji Story","Creativity","Start a story with symbols.","🌙 ✉️ 🚲 — create a three-sentence story from these clues."],["Caption Challenge","Creativity","Write a short caption.","Describe a whole day in exactly six words."],["Playlist Mood","Creativity","Choose a listening mood.","Pick a calm, cheerful or focus playlist that suits your activity."],["Memory Match Idea","Games","Get a memory game challenge.","Look around for ten seconds, look away and recall five objects."],["Pattern Spotter","Games","Try a number pattern.","2, 4, 8, 16... what comes next? 32."],["Brain Teaser","Games","Solve a quick brain teaser.","I am full of holes but still hold water. What am I? A sponge."],["Secret Code","Games","Decode a simple clue.","A=1, B=2, C=3. What does 3-1-20 spell? CAT."],["Name Generator","Creativity","Invent a constellation name.","Try: The Silver Comet, The Quiet Lantern or The Blue Kite."],["Tiny Journal","Memories","Write a one-line journal entry.","Today I noticed..."],["Letter to a Friend","Kindness","Draft a thoughtful note.","Tell someone one thing you appreciate about their help or company."],["Celebration Planner","Future","Plan a simple celebration.","Choose a date, a playlist and one activity everyone can enjoy."],["Surprise Question","Memories","Answer a reflection question.","Which ordinary moment would you like to experience one more time?"],["Would You Rather","Games","Pick between two fun ideas.","Explore a hidden library or discover a new planet?"],["This or That","Games","Make a quick choice.","Sunrise walk or stargazing evening?"],["Dream Colour","Creativity","Choose a colour for a goal.","Pick a colour and use it as the theme for a small sketch."],["Paper Plane Prompt","Creativity","Imagine a message taking flight.","If a paper plane could carry one sentence, what would it say?"],["Kind Reminder","Kindness","Read a gentle reminder.","You do not have to do everything at once. One step is enough."],["Confidence Card","Kindness","Reveal an encouraging thought.","Progress is built through practice, patience and asking questions."],["Learning Quest","Future","Choose something to learn.","Find one new fact about space, nature, art or technology today."],["Nature Noticing","Future","Look for a detail outdoors.","Notice the shape of a leaf, a cloud or the sound of birds."],["Inventor's Lab","Creativity","Imagine a useful invention.","Design a small tool that solves an everyday problem."],["Mystery Object","Games","Guess the mystery object.","I have a face and two hands but no arms. What am I? A clock."],["Story Ending","Creativity","Finish a story.","When the lights came on, the room was completely different because..."],["Memory Postmark","Memories","Create a memory label.","Add a date, a place and three words that describe the moment."],["Future Snapshot","Future","Picture a future achievement.","Imagine finishing something you worked hard to learn. What helped you get there?"],["Good News Generator","Kindness","Find a positive thought.","There are new things to discover, skills to practise and kind moments to create."],["Random Star","Games","Pick a star prompt.","Choose one star in the sky and invent a short name for it."],["Final Surprise","Creativity","Reveal a final creative prompt.","Make something small today that did not exist yesterday."]].map((item,index)=>({id:index+1,title:item[0],category:item[1],description:item[2],reveal:item[3]}));
-let activeHubCategory="All";
-function renderSurpriseHub(){
- const grid=document.getElementById("hubGrid"),categories=document.getElementById("hubCategories"),search=document.getElementById("hubSearch");
- if(!grid||!categories||!search)return;
- const groups=["All",...new Set(SURPRISE_HUB_FEATURES.map(x=>x.category))];
- categories.replaceChildren();
- groups.forEach(group=>{const b=document.createElement("button");b.type="button";b.className="hub-category"+(activeHubCategory===group?" active":"");b.textContent=group;b.addEventListener("click",()=>{activeHubCategory=group;renderSurpriseHub()});categories.append(b)});
- const query=search.value.trim().toLowerCase();grid.replaceChildren();
- const matches=SURPRISE_HUB_FEATURES.filter(x=>(activeHubCategory==="All"||x.category===activeHubCategory)&&(!query||(x.title+" "+x.description+" "+x.category).toLowerCase().includes(query)));
- matches.forEach(feature=>{const card=document.createElement("button");card.type="button";card.className="hub-card";card.innerHTML='<span class="hub-card-number">#'+String(feature.id).padStart(2,"0")+'</span><strong></strong><small></small>';card.querySelector("strong").textContent=feature.title;card.querySelector("small").textContent=feature.description;card.addEventListener("click",()=>playHubFeature(feature));grid.append(card)});
- if(!matches.length){const empty=document.createElement("p");empty.className="hub-empty";empty.textContent="No matching surprises. Try another search.";grid.append(empty)}
-}
-function playHubFeature(feature){
- const host=document.getElementById("hubResult");if(!host)return;
- let result=feature.reveal;
- if(feature.title==="Virtual Dice")result="You rolled a "+(1+Math.floor(Math.random()*6))+".";
- if(feature.title==="Coin Flip")result=Math.random()<.5?"Heads!":"Tails!";
- if(feature.title==="Lucky Number")result="Your random number is "+(1+Math.floor(Math.random()*100))+".";
- if(feature.title==="Colour Mood")result=["Today's palette: lavender, rose and midnight blue.","Today's palette: ocean blue, silver and teal.","Today's palette: peach, cream and soft gold."][Math.floor(Math.random()*3)];
- if(feature.title==="Random Star")result=["The Lantern Star","The Blue Kite","The Quiet Comet","The Silver Leaf"][Math.floor(Math.random()*4)]+" is your star name today.";
- if(feature.title==="Would You Rather")result=["Explore a hidden library or discover a new planet?","Build a treehouse or design a tiny robot?","Visit a museum or explore a botanical garden?"][Math.floor(Math.random()*3)];
- if(feature.title==="This or That")result=["Sunrise walk or stargazing evening?","Drawing or photography?","Mountains or seaside?"][Math.floor(Math.random()*3)];
- host.replaceChildren();
- const icon=document.createElement("span");icon.className="hub-result-icon";icon.textContent="✦";
- const title=document.createElement("h3");title.textContent=feature.title;
- const text=document.createElement("p");text.textContent=result;
- const category=document.createElement("small");category.textContent="FEATURE "+String(feature.id).padStart(2,"0")+" · "+feature.category;
- host.append(icon,title,text,category);
-}
-document.addEventListener("DOMContentLoaded",()=>{
- const search=document.getElementById("hubSearch");
- if(search)search.addEventListener("input",renderSurpriseHub);
- renderSurpriseHub();
-});

@@ -246,6 +246,7 @@ function syncMusicToggle(isOn){
   button.textContent=isOn?"♫ Spotify: ON — TURN OFF":"♫ Spotify: OFF — TURN ON";
   button.setAttribute("aria-pressed",String(isOn));
  }
+ setRomanticVisualizer(isOn);
  if(!dock)return;
  if(!isOn){dock.replaceChildren();dock.hidden=true;return}
  dock.hidden=false;
@@ -757,43 +758,61 @@ function setMood(mood){
  document.getElementById("moodStatus").textContent=mood==="default"?"Default atmosphere selected.":mood.charAt(0).toUpperCase()+mood.slice(1)+" atmosphere selected.";
  try{localStorage.setItem("sahils-love-mood-v1",mood)}catch(error){}
 }
-let visualizerContext=null,visualizerFrame=null,visualizerSource=null,visualizerAnalyser=null;
-async function startMusicVisualizer(){
- const canvas=document.getElementById("musicVisualizer"),status=document.getElementById("visualizerStatus");
- if(!canvas||!status)return;
- try{
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass){status.textContent="This browser does not support the Web Audio visualizer.";return}
-  if(!visualizerContext){
-   visualizerContext=new AudioContextClass();
-   visualizerAnalyser=visualizerContext.createAnalyser();visualizerAnalyser.fftSize=128;visualizerAnalyser.smoothingTimeConstant=.72;
-   visualizerSource=visualizerContext.createMediaElementSource(music);
-   visualizerSource.connect(visualizerAnalyser);visualizerAnalyser.connect(visualizerContext.destination);
+let romanticVisualizerFrame=null,romanticVisualizerOn=false,romanticVisualizerPhase=0;
+function setRomanticVisualizer(isOn){
+ romanticVisualizerOn=Boolean(isOn);
+ const status=document.getElementById("visualizerStatus");
+ if(status)status.textContent=romanticVisualizerOn?"A little love in every beat — Spotify is ON.":"Spotify is OFF. The romantic lights are resting.";
+ if(romanticVisualizerOn)startMusicVisualizer();
+ else pauseMusicVisualizer();
+}
+function startMusicVisualizer(){
+ const canvas=document.getElementById("musicVisualizer");
+ if(!canvas)return;
+ romanticVisualizerOn=true;
+ if(romanticVisualizerFrame)cancelAnimationFrame(romanticVisualizerFrame);
+ const ctx=canvas.getContext("2d");
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const draw=()=>{
+  if(!romanticVisualizerOn)return;
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const glow=ctx.createRadialGradient(w*.5,h*.48,8,w*.5,h*.48,w*.58);
+  glow.addColorStop(0,"rgba(197,83,159,.24)");glow.addColorStop(1,"rgba(12,7,27,0)");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  const bars=48,gap=7,bw=(w-gap*(bars-1))/bars;
+  for(let i=0;i<bars;i++){
+   const wave=(Math.sin(i*.36+romanticVisualizerPhase)+Math.sin(i*.17-romanticVisualizerPhase*.72))*.5;
+   const pulse=reduced?.5:(Math.sin(romanticVisualizerPhase*1.4+i*.22)+1)*.5;
+   const height=12+((wave+1)*.24+pulse*.38)*h*.58;
+   const x=i*(bw+gap),y=(h-height)/2;
+   const grad=ctx.createLinearGradient(0,y,0,y+height);
+   grad.addColorStop(0,"#ffe1f1");grad.addColorStop(.48,"#ff79bc");grad.addColorStop(1,"#9876ee");
+   ctx.fillStyle=grad;ctx.shadowColor="#ff83c5";ctx.shadowBlur=12;
+   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,height,5);else ctx.rect(x,y,bw,height);ctx.fill();
   }
-  await visualizerContext.resume();
-  if(music.error)throw new Error("Missing local audio file");
-  await music.play();
-  if(visualizerFrame)cancelAnimationFrame(visualizerFrame);
-  const data=new Uint8Array(visualizerAnalyser.frequencyBinCount),ctx=canvas.getContext("2d");
-  const draw=()=>{
-   if(!visualizerContext||visualizerContext.state!=="running")return;
-   visualizerAnalyser.getByteFrequencyData(data);ctx.clearRect(0,0,canvas.width,canvas.height);
-   const gap=5,barWidth=(canvas.width-gap*(data.length-1))/data.length;
-   data.forEach((value,index)=>{
-    const height=Math.max(4,value/255*(canvas.height-18)),x=index*(barWidth+gap),y=canvas.height-height;
-    const gradient=ctx.createLinearGradient(0,y,0,canvas.height);gradient.addColorStop(0,"#ffd1ec");gradient.addColorStop(1,"#9b75e8");
-    ctx.fillStyle=gradient;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,barWidth,height,5);else ctx.rect(x,y,barWidth,height);ctx.fill();
-   });
-   visualizerFrame=requestAnimationFrame(draw);
-  };
-  draw();status.textContent="Local music is playing and the visualizer is active.";
- }catch(error){
-  status.textContent=error&&error.name==="NotAllowedError"?"Allow audio playback in your browser, then press play again.":"Could not play music/lovemusic.mp3. Check that this file exists in the GitHub repository.";
- }
+  ctx.shadowBlur=0;
+  const hearts=["♡","♥","✦","♡","✧"];
+  for(let i=0;i<hearts.length;i++){
+   const x=(i+1)*w/(hearts.length+1)+Math.sin(romanticVisualizerPhase+i)*24;
+   const y=32+Math.cos(romanticVisualizerPhase*.8+i*1.7)*12;
+   ctx.globalAlpha=.45+((Math.sin(romanticVisualizerPhase+i)+1)*.18);
+   ctx.fillStyle=i%2?"#c8a6ff":"#ffc5e3";
+   ctx.font="22px Georgia";ctx.fillText(hearts[i],x,y);
+  }
+  ctx.globalAlpha=1;
+  if(!reduced)romanticVisualizerPhase+=.035;
+  romanticVisualizerFrame=requestAnimationFrame(draw);
+ };
+ draw();
 }
 function pauseMusicVisualizer(){
- music.pause();if(visualizerFrame){cancelAnimationFrame(visualizerFrame);visualizerFrame=null}
- const status=document.getElementById("visualizerStatus");if(status)status.textContent="Music paused. Press PLAY LOCAL MUSIC + START VISUALIZER to resume.";
+ romanticVisualizerOn=false;
+ if(romanticVisualizerFrame){cancelAnimationFrame(romanticVisualizerFrame);romanticVisualizerFrame=null}
+ const canvas=document.getElementById("musicVisualizer");
+ if(canvas){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height)}
+ const status=document.getElementById("visualizerStatus");
+ if(status)status.textContent="Spotify is OFF. Turn it ON from the Memory Wall to restart the romantic animation.";
 }
 function refreshNewFeatures(){
  buildScrapbook();buildAlbum();renderTimeCapsule();

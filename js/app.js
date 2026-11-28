@@ -228,6 +228,12 @@ function closeViewer(){
  document.getElementById("viewerImage").src="";
  document.body.style.overflow="";
 }
+function removeCurrentViewerMemory(){
+ const photo=PHOTOS[viewerIndex];
+ if(!photo)return;
+ removeMemory(photo);
+ closeViewer();
+}
 document.addEventListener("keydown",event=>{
  const viewer=document.getElementById("viewer");
  if(!viewer||!viewer.classList.contains("open"))return;
@@ -457,11 +463,6 @@ function buildMemoryWall(){
    const date=document.createElement("small");date.textContent=photo.date||("Memory "+(index+1));
    card.append(img,title,date);card.addEventListener("click",()=>openViewer(photo.src,photo.caption||"Memory"));
    wrap.appendChild(card);
-   if(!copy){
-    const remove=document.createElement("button");remove.type="button";remove.className="remove-memory-btn";remove.textContent="REMOVE ×";remove.title="Remove this memory";remove.setAttribute("aria-label","Remove "+(photo.caption||"memory"));
-    remove.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();removeMemory(photo)});
-    wrap.appendChild(remove);
-   }
    row.appendChild(wrap);
   };
   photos.forEach((photo,index)=>addCard(photo,index,false));

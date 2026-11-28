@@ -97,9 +97,33 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 @keyframes creditFloat{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* EXTRA DREAMY VISUAL POLISH */
+#starField{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.twinkle-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe5f4;box-shadow:0 0 9px 2px rgba(255,155,210,.8);opacity:0;animation:twinkle var(--duration) ease-in-out var(--delay) infinite}
+@keyframes twinkle{0%,100%{opacity:.08;transform:scale(.55)}50%{opacity:.95;transform:scale(1.45)}}
+.screen:before{content:"";position:absolute;width:min(78vw,680px);height:min(78vw,680px);border:1px solid rgba(255,175,220,.09);border-radius:50%;box-shadow:0 0 80px rgba(202,91,190,.06),inset 0 0 70px rgba(149,102,255,.05);animation:slowOrbit 28s linear infinite;pointer-events:none}
+.screen:after{content:"";position:absolute;width:min(58vw,470px);height:min(58vw,470px);border:1px dashed rgba(255,190,230,.08);border-radius:50%;animation:slowOrbit 36s linear infinite reverse;pointer-events:none}
+@keyframes slowOrbit{to{transform:rotate(360deg)}}
+.content{animation:contentFloat 7s ease-in-out infinite}
+@keyframes contentFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.section-title{filter:drop-shadow(0 0 13px rgba(255,117,181,.22))}
+.love-letter{position:relative;overflow:hidden}
+.love-letter:before{content:"";position:absolute;inset:-120% -40%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.075) 50%,transparent 58%);transform:translateX(-65%);animation:letterSweep 8s ease-in-out infinite;pointer-events:none}
+@keyframes letterSweep{0%,55%{transform:translateX(-65%)}100%{transform:translateX(65%)}}
+.caption{transition:color .3s,text-shadow .3s}
+.photo-card:hover .caption,.video-card:hover .caption{color:#fff;text-shadow:0 0 12px #ff75b5}
+#openingText{max-width:620px;min-height:3.6em;animation:softAppear 1.6s .3s both}
+@keyframes softAppear{from{opacity:0;letter-spacing:3px;filter:blur(5px)}to{opacity:1;letter-spacing:normal;filter:blur(0)}}
+#lockScreen .password-box{animation:softAppear 1.2s .2s both}
+#lockScreen .small-note{animation:softAppear 1.5s .5s both}
+.main-btn:focus-visible,input:focus-visible{outline:2px solid #ffd1eb;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#starField,.screen:before,.screen:after{display:none}.content{animation:none}}
+
 </style>
 </head>
 <body>
+<div id="starField" aria-hidden="true"></div>
 <audio id="backgroundMusic" loop preload="metadata"><source src="music/lovemusic.mp3" type="audio/mpeg"></audio>
 
 <section id="lockScreen" class="screen active">
@@ -347,6 +371,45 @@ const originalStartTypewriter=startTypewriter;
 startTypewriter=function(){letterPanel.classList.remove("letter-glow");originalStartTypewriter();};
 /* Keep background effects lightweight on smaller screens. */
 if(matchMedia("(max-width:600px)").matches){document.body.classList.add("mobile-effects");}
+
+
+/* TWINKLING STAR BACKDROP */
+(function buildStarField(){
+ const field=document.getElementById("starField");
+ if(!field || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const fragment=document.createDocumentFragment();
+ for(let i=0;i<42;i++){
+  const star=document.createElement("span");
+  star.className="twinkle-star";
+  star.style.left=(Math.random()*100)+"%";
+  star.style.top=(Math.random()*100)+"%";
+  star.style.setProperty("--duration",(2.5+Math.random()*4)+"s");
+  star.style.setProperty("--delay",(Math.random()*5)+"s");
+  if(i%5===0){star.style.width="4px";star.style.height="4px";}
+  fragment.appendChild(star);
+ }
+ field.appendChild(fragment);
+})();
+
+/* GENTLE SPARKLE TRAIL ON POINTER / TOUCH */
+let sparkleThrottle=0;
+function addPointerSparkle(x,y){
+ const now=Date.now();
+ if(now-sparkleThrottle<95)return;
+ sparkleThrottle=now;
+ const sparkle=document.createElement("span");
+ sparkle.className="click-heart";
+ sparkle.textContent=["✦","✧","💗","✨"][Math.floor(Math.random()*4)];
+ sparkle.style.left=x+"px";
+ sparkle.style.top=y+"px";
+ sparkle.style.color="#ffd1ec";
+ sparkle.style.fontSize=(10+Math.random()*13)+"px";
+ document.body.appendChild(sparkle);
+ setTimeout(()=>sparkle.remove(),1150);
+}
+document.addEventListener("pointermove",e=>{
+ if(e.pointerType==="mouse" && Math.random()>.72)addPointerSparkle(e.clientX,e.clientY);
+},{passive:true});
 
 </script>
 </body>

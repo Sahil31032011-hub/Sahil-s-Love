@@ -239,6 +239,7 @@ VIDEOS.forEach(video=>{
 
 /* Persistent Spotify player: one iframe is shared across every screen.
    Browsers/Spotify require a user gesture for playback; autoplay cannot be guaranteed. */
+let romanticVisualizerFrame=null,romanticVisualizerOn=false,romanticVisualizerPhase=0;
 function syncMusicToggle(isOn){
  const button=document.getElementById("memoryMusicToggle");
  const dock=document.getElementById("globalSpotifyDock");
@@ -758,7 +759,6 @@ function setMood(mood){
  document.getElementById("moodStatus").textContent=mood==="default"?"Default atmosphere selected.":mood.charAt(0).toUpperCase()+mood.slice(1)+" atmosphere selected.";
  try{localStorage.setItem("sahils-love-mood-v1",mood)}catch(error){}
 }
-let romanticVisualizerFrame=null,romanticVisualizerOn=false,romanticVisualizerPhase=0;
 function setRomanticVisualizer(isOn){
  romanticVisualizerOn=Boolean(isOn);
  const status=document.getElementById("visualizerStatus");

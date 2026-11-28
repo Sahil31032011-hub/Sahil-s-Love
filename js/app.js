@@ -692,7 +692,8 @@ function restart(){
  document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
  music.pause();music.currentTime=0;
  document.getElementById("passwordInput").value="";
- showScreen("lockScreen");
+ document.getElementById("message").textContent="";
+ showScreen("openingScreen");
 }
 
 /* EXTRA INTERACTION + ANIMATION */

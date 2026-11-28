@@ -107,7 +107,7 @@ function buildSpotifyFrame(){
  if(!raw)return;
  try{
   const url=new URL(raw);
-  if(!/(^|\\.)spotify\\.com$/i.test(url.hostname))throw new Error("Not a Spotify link");
+  if(url.hostname!=="spotify.com"&&!url.hostname.endsWith(".spotify.com"))throw new Error("Not a Spotify link");
   const parts=url.pathname.split("/").filter(Boolean),kind=parts[0],id=parts[1];
   if(!["playlist","album","track","artist","show","episode"].includes(kind)||!id)throw new Error("Unsupported Spotify link");
   const embed=document.createElement("iframe");

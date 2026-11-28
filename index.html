@@ -168,6 +168,18 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 @media(max-width:520px){.countdown-clock{gap:6px}.countdown-clock div{padding:13px 4px}.playlist-controls .main-btn{padding:11px 13px}.timeline-item{margin-left:33px}}
 
 
+/* ULTIMATE EXPERIENCE FEATURE STYLES */
+.feature-launcher{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:18px auto 0}.feature-launcher .secret-trigger{margin:0;font-size:12px}
+.memory-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:26px auto}.memory-wall-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,160,220,.25);border-radius:17px;padding:10px;cursor:pointer;text-align:left;color:#fff}.memory-wall-card img{width:100%;height:190px;object-fit:cover;border-radius:11px}.memory-wall-card strong,.memory-wall-card small{display:block;padding:7px 3px 0;color:#ffd2e8}
+.secret-letter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin:28px auto}.secret-letter-card{border:1px solid rgba(255,170,220,.35);border-radius:18px;background:rgba(255,255,255,.07);padding:22px;color:#ffe2f2;cursor:pointer;min-height:145px}.secret-letter-card span{display:block;font-size:38px;margin-bottom:10px}.secret-letter-reading{max-width:650px;margin:18px auto;padding:24px;border:1px solid #d77ab5;border-radius:18px;background:rgba(255,255,255,.08);white-space:pre-wrap;line-height:1.9;text-align:left}
+.interactive-star-map{position:relative;width:min(100%,680px);height:350px;margin:24px auto;border:1px solid rgba(255,180,220,.2);border-radius:24px;background:radial-gradient(ellipse at center,rgba(83,55,130,.5),rgba(7,6,24,.92));overflow:hidden}.interactive-star-map:before{content:"";position:absolute;inset:18% 10%;border:1px solid rgba(255,210,240,.12);border-radius:50%;transform:rotate(-18deg)}.map-star{position:absolute;z-index:2;width:18px;height:18px;border:0;border-radius:50%;background:#fff2fb;box-shadow:0 0 8px 4px #ff9bd0,0 0 24px 8px rgba(167,139,250,.7);cursor:pointer;animation:starPulse 2s infinite alternate}@keyframes starPulse{to{transform:scale(1.5)}}.star-map-message{min-height:48px;margin:14px auto;color:#ffe0f0}
+.quiz-card{max-width:650px;margin:24px auto;padding:24px;border:1px solid rgba(255,160,220,.3);border-radius:20px;background:rgba(255,255,255,.07);text-align:left}.quiz-card h3{font-size:22px;margin:14px 0}.quiz-options{display:grid;gap:10px;margin:18px 0}.quiz-option{padding:13px;border-radius:12px;border:1px solid rgba(255,170,220,.3);background:rgba(255,255,255,.06);color:#fff;text-align:left;cursor:pointer}.quiz-option:disabled{cursor:default;opacity:.85}.quiz-option.selected-correct{border-color:#72dfb1;background:rgba(60,180,130,.18)}.quiz-option.selected-wrong{border-color:#ff8b9d;background:rgba(210,70,100,.18)}
+.cinema-frame{max-width:760px;margin:22px auto;padding:12px;border:1px solid rgba(255,160,220,.35);border-radius:22px;background:rgba(255,255,255,.07)}.cinema-frame img{display:block;width:100%;height:min(55vh,440px);min-height:220px;object-fit:contain;background:#080611;border-radius:14px}
+.event-countdown-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:25px auto}.event-card{padding:18px;border:1px solid rgba(255,160,220,.28);border-radius:18px;background:rgba(255,255,255,.07);text-align:left}.event-card h3{color:#ffadd5;margin-bottom:7px}.event-card strong{display:block;font-size:21px;color:#fff;margin:12px 0;font-variant-numeric:tabular-nums}
+.mystery-gift{display:block;margin:30px auto;font-size:100px;background:transparent;border:0;filter:drop-shadow(0 0 22px rgba(255,120,190,.7));cursor:pointer;animation:giftFloat 2.5s ease-in-out infinite}.mystery-gift:disabled{filter:grayscale(.7);opacity:.5;cursor:not-allowed}@keyframes giftFloat{50%{translate:0 -12px}}.gift-reveal{max-width:540px;margin:15px auto;padding:25px;border:1px solid rgba(255,160,220,.4);border-radius:20px;background:rgba(255,255,255,.08);animation:letterAppear .8s both}.gift-spark{font-size:42px}
+@media(max-width:520px){.interactive-star-map{height:290px}.quiz-card{padding:17px}.mystery-gift{font-size:82px}}
+@media(prefers-reduced-motion:reduce){.map-star,.mystery-gift{animation:none}}
+
 /* COUNTDOWN-LOCKED SPECIAL MESSAGE */
 .special-message-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,3,15,.88);backdrop-filter:blur(16px)}
 .special-message-overlay.open{display:flex;animation:fadeIn .8s ease both}
@@ -214,6 +226,14 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 <div class="heart">🌹</div><h1 class="glow" id="openingTitle"></h1><p id="openingText"></p>
 <button class="main-btn" onclick="showScreen('envelopeScreen')">OPEN YOUR LETTER 💌</button>
  <button class="secret-trigger" onclick="toggleSecret()">Psst... a tiny secret ✨</button>
+<div class="feature-launcher" aria-label="Explore extra features">
+<button class="secret-trigger" onclick="showScreen('memoryWallScreen')">MEMORY WALL 📸</button>
+<button class="secret-trigger" onclick="showScreen('secretLettersScreen')">SECRET LETTERS 💌</button>
+<button class="secret-trigger" onclick="showScreen('starMapScreen')">STAR MAP ✨</button>
+<button class="secret-trigger" onclick="showScreen('memoryQuizScreen')">MEMORY QUIZ 🧩</button>
+<button class="secret-trigger" onclick="showScreen('cinematicScreen')">CINEMATIC SHOW 🎞️</button>
+<button class="secret-trigger" onclick="showScreen('eventsScreen')">MORE COUNTDOWNS ⏳</button>
+<button class="secret-trigger" onclick="showScreen('giftScreen')">MYSTERY GIFT 🎁</button></div>
  <p id="secretReveal" class="secret-reveal" hidden>You deserve kind words, happy moments and plenty of reasons to smile. 💗</p>
 </section>
 
@@ -284,6 +304,14 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
  <div id="jarMessage" class="jar-message" aria-live="polite">Your next little note is waiting...</div>
  <div class="controls"><button class="main-btn" onclick="drawJarMessage()">ANOTHER MESSAGE 💗</button><button class="main-btn" onclick="showScreen('finalScreen')">THE GRAND FINALE ✨</button></div>
  </div></section>
+
+<section id="memoryWallScreen" class="screen"><div class="content"><h2 class="section-title">Interactive Memory Wall 📸</h2><p>Tap a memory to view it larger.</p><div id="memoryWall" class="memory-wall"></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="secretLettersScreen" class="screen"><div class="content"><h2 class="section-title">Secret Letters 💌</h2><p>Choose an envelope to read its note.</p><div id="secretLetterList" class="secret-letter-list"></div><div id="secretLetterReading" class="secret-letter-reading" hidden></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="starMapScreen" class="screen"><div class="content"><h2 class="section-title">A Little Map of Stars ✨</h2><p>Select a star to reveal its message.</p><div id="interactiveStarMap" class="interactive-star-map"></div><p id="starMapMessage" class="star-map-message">Choose a glowing star.</p><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="memoryQuizScreen" class="screen"><div class="content"><h2 class="section-title">A Little Memory Quiz 🧩</h2><p>Answer the questions and see your score.</p><div class="quiz-card"><p id="quizProgress"></p><h3 id="quizQuestion"></h3><div id="quizOptions" class="quiz-options"></div><p id="quizFeedback" aria-live="polite"></p><button id="quizNext" class="main-btn" onclick="nextQuizQuestion()" hidden>NEXT QUESTION</button><button id="quizRestart" class="main-btn" onclick="startMemoryQuiz()" hidden>TRY AGAIN</button></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="cinematicScreen" class="screen"><div class="content"><h2 class="section-title">Cinematic Memories 🎞️</h2><p>A photo presentation with optional music.</p><div class="cinema-frame"><img id="cinemaImage" alt="Cinematic memory"><div id="cinemaCaption" class="caption"></div></div><div class="controls"><button class="main-btn" onclick="startCinematicShow()">▶ PLAY</button><button class="main-btn" onclick="pauseCinematicShow()">Ⅱ PAUSE</button><button class="main-btn" onclick="previousCinemaSlide()">⏮ PREVIOUS</button><button class="main-btn" onclick="nextCinemaSlide()">NEXT ⏭</button><button class="main-btn" onclick="playMusic()">PLAY MUSIC 🎵</button></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="eventsScreen" class="screen"><div class="content"><h2 class="section-title">More Dates to Look Forward To ⏳</h2><p>Each event has its own countdown.</p><div id="eventCountdownList" class="event-countdown-list"></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="giftScreen" class="screen"><div class="content"><h2 class="section-title">A Mystery Gift 🎁</h2><p id="giftLockText">This gift waits for the main countdown to finish.</p><button id="mysteryGiftButton" class="mystery-gift" onclick="openMysteryGift()" aria-label="Open mystery gift">🎁</button><div id="mysteryGiftReveal" class="gift-reveal" hidden><div class="gift-spark">✨</div><h3>A little surprise!</h3><p id="mysteryGiftMessage"></p></div><div class="controls"><button class="main-btn" onclick="showScreen('countdownScreen')">VIEW COUNTDOWN</button><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 
 <section id="finalScreen" class="screen"><div id="finaleBurst" class="finale-burst" aria-hidden="true"></div><div class="heart">💖</div><h1 class="glow">The End?</h1><p id="finalMessage"></p>
 <div style="margin-top:45px"><div class="final-credit">BUILD BY SAHIL</div><p style="margin-top:15px">Made with care ✨</p></div>
@@ -369,6 +397,25 @@ const MUSIC_PLAYLIST = [
  {src:MUSIC_FILE,title:"Your special song"}
  // Add more: {src:"music/song2.mp3",title:"Another favourite"}
 ];
+/* EXTRA INTERACTIVE EXPERIENCE CONTENT — customize these arrays */
+const SECRET_LETTERS=[
+ {title:"A note for a bright day",date:"Whenever you need encouragement",message:"I hope today brings you a reason to smile. Keep learning, growing and being yourself. Your effort matters."},
+ {title:"A little reminder",date:"Open whenever you need it",message:"Even ordinary days can hold something good. Take things one step at a time and be kind to yourself."},
+ {title:"A note for the future",date:"For another day",message:"May the days ahead bring new discoveries, good memories and opportunities to do things you are proud of."}
+];
+const STAR_MESSAGES=["A little light for a bright day. ✨","Keep making wonderful memories.","Small steps can lead to meaningful things.","Wishing you calm, laughter and confidence.","There is always something new to discover.","Keep being curious and kind."];
+const MEMORY_QUIZ=[
+ {question:"Which memories can this page display?",options:["Photos and videos","Only spreadsheets","Only text files","Weather maps"],answer:0,why:"The page includes a photo gallery and a video gallery."},
+ {question:"Which feature reveals notes one at a time?",options:["The message jar","The video player","The countdown clock","The photo viewer"],answer:0,why:"The message jar chooses and displays a note when opened."},
+ {question:"What happens when the main countdown reaches zero?",options:["The special message unlocks","The website deletes photos","The music file is removed","The page closes"],answer:0,why:"The main countdown unlocks the special message."},
+ {question:"Which folder stores video files?",options:["videos/","photos/","music/","letters/"],answer:0,why:"The project uses the videos/ folder for video files."}
+];
+const COUNTDOWN_EVENTS=[
+ {title:"The special moment",date:COUNTDOWN_TARGET,description:"The main countdown that unlocks the surprise."},
+ {title:"A new year",date:"2027-01-01T00:00:00+05:30",description:"A fresh page and new memories."},
+ {title:"A future celebration",date:"2027-02-14T00:00:00+05:30",description:"Replace this example date in the code."}
+];
+
 const JAR_MESSAGES = [
  "May your days be filled with laughter and calm moments. 💗",
  "Never forget how much good you can bring into the world. ✨",
@@ -424,6 +471,7 @@ function showScreen(id){
  if(id==="countdownScreen" && specialMessageUnlocked && !specialMessageShown)showSpecialMessage(true);
  if(id!=="videoScreen")document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
  if(id!=="photoScreen")stopSlideshow();
+ if(id!=="cinematicScreen")pauseCinematicShow();
 }
 
 /* TYPEWRITER LETTER */
@@ -550,6 +598,28 @@ function buildTimeline(){
 }
 buildTimeline();
 
+/* ULTIMATE EXPERIENCE FEATURE LOGIC */
+function buildMemoryWall(){const wall=document.getElementById("memoryWall");if(!wall)return;wall.innerHTML="";PHOTOS.forEach((photo,i)=>{const card=document.createElement("button");card.type="button";card.className="memory-wall-card";const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Memory";img.loading="lazy";const title=document.createElement("strong");title.textContent=photo.caption||("Memory "+(i+1));const date=document.createElement("small");date.textContent=photo.date||("Memory "+(i+1));card.append(img,title,date);card.onclick=()=>openViewer(photo.src,photo.caption||"Memory");wall.append(card)})}
+function buildSecretLetters(){const list=document.getElementById("secretLetterList");if(!list)return;SECRET_LETTERS.forEach((letter,i)=>{const card=document.createElement("button");card.type="button";card.className="secret-letter-card";const icon=document.createElement("span");icon.textContent="💌";const title=document.createElement("strong");title.textContent=letter.title||("Secret letter "+(i+1));const date=document.createElement("small");date.textContent=letter.date||"A note for you";card.append(icon,title,date);card.onclick=()=>{const panel=document.getElementById("secretLetterReading");panel.hidden=false;panel.textContent=(letter.title||"A little note")+"\n\n"+(letter.message||"")};list.append(card)})}
+function buildStarMap(){const map=document.getElementById("interactiveStarMap");const points=[[12,25],[28,58],[42,18],[56,43],[72,22],[85,61],[65,78],[35,82],[18,72],[91,34],[49,65],[77,48]];points.forEach((p,i)=>{const star=document.createElement("button");star.type="button";star.className="map-star";star.style.left=p[0]+"%";star.style.top=p[1]+"%";star.style.animationDelay=(i*.13)+"s";star.setAttribute("aria-label","Reveal star message "+(i+1));star.onclick=()=>document.getElementById("starMapMessage").textContent=STAR_MESSAGES[i%STAR_MESSAGES.length];map.append(star)})}
+let quizIndex=0,quizScore=0,quizAnswered=false;
+function startMemoryQuiz(){quizIndex=0;quizScore=0;renderMemoryQuiz()}
+function renderMemoryQuiz(){const q=MEMORY_QUIZ[quizIndex],progress=document.getElementById("quizProgress"),question=document.getElementById("quizQuestion"),options=document.getElementById("quizOptions"),feedback=document.getElementById("quizFeedback"),next=document.getElementById("quizNext"),restart=document.getElementById("quizRestart");if(!q){progress.textContent="Quiz complete";question.textContent="Your score: "+quizScore+" / "+MEMORY_QUIZ.length;options.innerHTML="";feedback.textContent="Thanks for playing.";next.hidden=true;restart.hidden=false;return}progress.textContent="Question "+(quizIndex+1)+" of "+MEMORY_QUIZ.length;question.textContent=q.question;options.innerHTML="";feedback.textContent="";next.hidden=true;restart.hidden=true;quizAnswered=false;q.options.forEach((label,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="quiz-option";btn.textContent=label;btn.onclick=()=>{if(quizAnswered)return;quizAnswered=true;const correct=i===q.answer;if(correct)quizScore++;[...options.children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("selected-correct");else if(j===i)b.classList.add("selected-wrong")});feedback.textContent=(correct?"That's right. ":"Not quite. ")+q.why;next.textContent=quizIndex===MEMORY_QUIZ.length-1?"SEE RESULTS":"NEXT QUESTION";next.hidden=false};options.append(btn)})}
+function nextQuizQuestion(){if(!quizAnswered)return;quizIndex++;renderMemoryQuiz()}
+let cinemaIndex=0,cinemaTimer=null;
+function renderCinemaSlide(){if(!PHOTOS.length){document.getElementById("cinemaCaption").textContent="Add photos to PHOTOS in index.html.";document.getElementById("cinemaImage").removeAttribute("src");return}const photo=PHOTOS[cinemaIndex%PHOTOS.length];document.getElementById("cinemaImage").src=photo.src;document.getElementById("cinemaCaption").textContent=photo.caption||"A memory"}
+function nextCinemaSlide(){if(!PHOTOS.length)return;cinemaIndex=(cinemaIndex+1)%PHOTOS.length;renderCinemaSlide()}
+function previousCinemaSlide(){if(!PHOTOS.length)return;cinemaIndex=(cinemaIndex-1+PHOTOS.length)%PHOTOS.length;renderCinemaSlide()}
+function startCinematicShow(){if(!PHOTOS.length)return;pauseCinematicShow();renderCinemaSlide();cinemaTimer=setInterval(nextCinemaSlide,4000)}
+function pauseCinematicShow(){if(cinemaTimer){clearInterval(cinemaTimer);cinemaTimer=null}}
+function buildEventCountdowns(){const list=document.getElementById("eventCountdownList");COUNTDOWN_EVENTS.forEach((event,i)=>{const card=document.createElement("article");card.className="event-card";const title=document.createElement("h3");title.textContent=event.title;const desc=document.createElement("p");desc.textContent=event.description||"";const timer=document.createElement("strong");timer.id="eventTimer"+i;card.append(title,desc,timer);list.append(card)});updateEventCountdowns()}
+function updateEventCountdowns(){COUNTDOWN_EVENTS.forEach((event,i)=>{const el=document.getElementById("eventTimer"+i);if(!el)return;const target=Date.parse(event.date),remaining=target-Date.now();if(!Number.isFinite(target)){el.textContent="Set a valid date";return}if(remaining<=0){el.textContent="The day has arrived!";return}el.textContent=Math.floor(remaining/86400000)+"d "+Math.floor(remaining/3600000)%24+"h "+Math.floor(remaining/60000)%60+"m "+Math.floor(remaining/1000)%60+"s"})}
+function updateGiftLock(){const button=document.getElementById("mysteryGiftButton");if(!button)return;const unlocked=isCountdownComplete();button.disabled=!unlocked;document.getElementById("giftLockText").textContent=unlocked?"The countdown is complete. Your mystery gift is ready.":"This gift stays locked until the main countdown finishes."}
+function openMysteryGift(){if(!isCountdownComplete()){updateGiftLock();return}document.getElementById("mysteryGiftReveal").hidden=false;document.getElementById("mysteryGiftMessage").textContent=SETTINGS.SPECIAL_MESSAGE;document.getElementById("mysteryGiftButton").disabled=true}
+buildMemoryWall();buildSecretLetters();buildStarMap();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();
+setInterval(updateEventCountdowns,1000);
+
+
 /* COUNTDOWN: the special message is locked until the exact target timestamp. */
 document.getElementById("countdownLabel").textContent=COUNTDOWN_LABEL;
 document.getElementById("specialMessageText").textContent=SETTINGS.SPECIAL_MESSAGE;
@@ -606,7 +676,8 @@ function updateCountdown(){
  Object.entries(units).forEach(([id,value])=>document.getElementById(id).textContent=String(value).padStart(2,"0"));
 }
 updateCountdown();
-setInterval(updateCountdown,1000);
+updateGiftLock();
+setInterval(()=>{updateCountdown();updateGiftLock();updateEventCountdowns()},1000);
 
 /* MINI PLAYLIST CONTROLS; existing MUSIC_FILE remains the default track. */
 let currentTrackIndex=0;

@@ -107,7 +107,6 @@ function unlock(){
  }
  document.getElementById("message").textContent="";
  showScreen("openingScreen");
- playMusic();
 }
 document.getElementById("passwordInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 

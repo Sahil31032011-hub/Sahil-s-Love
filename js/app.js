@@ -866,3 +866,27 @@ function addPointerSparkle(x,y){
 }
 /* Continuous pointer sparkles disabled to reduce background work. */
 
+
+
+/* Floating signature animation shown across every screen. */
+function startYourLoveSahilAnimation(){
+ const layer=document.getElementById("yourLoveSahilLayer");
+ if(!layer||layer.dataset.started==="yes")return;
+ layer.dataset.started="yes";
+ const addSignature=()=>{
+  if(document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const item=document.createElement("span");
+  item.className="your-love-sahil";
+  item.textContent="Your Love, Sahil";
+  item.style.left=(4+Math.random()*82)+"vw";
+  item.style.setProperty("--drift",(Math.random()*70-35)+"px");
+  item.style.setProperty("--rise",(90+Math.random()*100)+"px");
+  item.style.setProperty("--duration",(5.5+Math.random()*3)+"s");
+  item.style.setProperty("--tilt",(Math.random()*12-6)+"deg");
+  layer.appendChild(item);
+  window.setTimeout(()=>item.remove(),9000);
+ };
+ addSignature();
+ window.setInterval(addSignature,1700);
+}
+startYourLoveSahilAnimation();

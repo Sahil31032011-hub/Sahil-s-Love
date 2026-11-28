@@ -57,6 +57,26 @@ Example playlist entry:
 
 Keep filenames and paths exactly aligned, including uppercase and lowercase letters.
 
+## Ultimate interactive features
+
+The opening screen now links to seven additional experiences:
+
+- **Interactive memory wall:** creates clickable photo cards from the `PHOTOS` array.
+- **Multiple secret letters:** edit the `SECRET_LETTERS` array in `index.html`.
+- **Interactive star map:** select stars to reveal messages from `STAR_MESSAGES`.
+- **Memory quiz:** edit the questions and answers in `MEMORY_QUIZ`.
+- **Cinematic slideshow:** plays the photos in `PHOTOS` with play, pause, previous, next and optional music controls.
+- **Multiple countdowns:** edit the `COUNTDOWN_EVENTS` array. Each event uses its own date.
+- **Mystery gift:** remains locked until the main `COUNTDOWN_TARGET` is reached.
+
+### Countdown lock and testing
+
+The special message and mystery gift both check the main `COUNTDOWN_TARGET` timestamp before opening. The main countdown should include the correct timezone offset; for India, use `+05:30`, for example `2027-01-01T00:00:00+05:30`.
+
+The browser countdown still uses the visitor's device clock. The optional Flask API is not connected to the website yet, so this is a client-side lock rather than a server-enforced security boundary. The password screen and countdown do not protect publicly committed media or source code.
+
+To test the lock without waiting, temporarily set `COUNTDOWN_TARGET` to a time a few minutes in the future. Confirm that the special-message button and gift are unavailable before that time, then wait until the countdown reaches zero and confirm both unlock. Restore your intended date afterwards.
+ 
 ## Python backend (optional)
 
 The `backend/` folder contains a small Flask API:

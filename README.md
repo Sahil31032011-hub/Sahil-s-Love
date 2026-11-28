@@ -30,7 +30,7 @@ Keep the CSS and JavaScript paths in `index.html` unchanged unless you also move
 - Photo gallery with an enlarged viewer and slideshow
 - Memory timeline generated from the photo collection
 - Video gallery
-- Music player with playlist controls and visualizer
+- A Music: ON/OFF toggle on the Memory Wall (music starts off)
 - Countdown that keeps the special message locked until the target time
 - Message jar with rotating notes
 - Hidden surprise and animated finale
@@ -82,7 +82,7 @@ The opening screen now links to seven additional experiences:
 - **Multiple secret letters:** edit the `SECRET_LETTERS` array in `index.html`.
 - **Interactive star map:** select stars to reveal messages from `STAR_MESSAGES`.
 - **Memory quiz:** edit the questions and answers in `MEMORY_QUIZ`.
-- **Cinematic slideshow:** plays the photos in `PHOTOS` with play, pause, previous, next and optional music controls.
+- **Cinematic slideshow:** plays the photos in `PHOTOS` with play, pause, previous and next controls. Music is controlled separately from the Memory Wall.
 - **Multiple countdowns:** edit the `COUNTDOWN_EVENTS` array. Each event uses its own date.
 - **Pin a New Memory:** accepts an image, caption, date, story, location and author, then saves it in the current browser's IndexedDB storage.
 - **3D Polaroid viewer:** flip a photo card to read its story, location and author; use the navigation arrows or mobile swipe to browse.

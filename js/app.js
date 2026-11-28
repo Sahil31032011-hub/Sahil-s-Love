@@ -255,7 +255,7 @@ function syncMusicToggle(isOn){
  const embed=document.createElement("iframe");
  embed.title="Spotify background playlist player";
  embed.src=SPOTIFY_EMBED_URL;
- embed.width="250";embed.height="152";
+ embed.width="320";embed.height="152";
  embed.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
  embed.loading="eager";embed.style.border="0";embed.style.borderRadius="12px";
  embed.setAttribute("allowfullscreen","");
@@ -266,6 +266,47 @@ function toggleMusic(){
  const isOn=button?.getAttribute("aria-pressed")==="true";
  syncMusicToggle(!isOn);
 }
+
+
+/* Drag the floating Spotify player with its MOVE handle. */
+(function enableSpotifyDragging(){
+ const dock=document.getElementById("globalSpotifyDock");
+ const handle=dock?.querySelector(".spotify-drag-handle");
+ if(!dock||!handle)return;
+ let dragging=false,startX=0,startY=0,originX=0,originY=0;
+ handle.addEventListener("pointerdown",event=>{
+  if(event.button!==undefined&&event.button!==0)return;
+  const rect=dock.getBoundingClientRect();
+  dragging=true;startX=event.clientX;startY=event.clientY;
+  originX=rect.left;originY=rect.top;
+  dock.style.left=rect.left+"px";dock.style.top=rect.top+"px";
+  dock.style.right="auto";dock.style.bottom="auto";
+  handle.setPointerCapture?.(event.pointerId);
+  event.preventDefault();
+ });
+ handle.addEventListener("pointermove",event=>{
+  if(!dragging)return;
+  const maxX=Math.max(0,window.innerWidth-dock.offsetWidth);
+  const maxY=Math.max(0,window.innerHeight-dock.offsetHeight);
+  const x=Math.min(maxX,Math.max(0,originX+event.clientX-startX));
+  const y=Math.min(maxY,Math.max(23,originY+event.clientY-startY));
+  dock.style.left=x+"px";dock.style.top=y+"px";
+ });
+ const stop=()=>{dragging=false};
+ handle.addEventListener("pointerup",stop);
+ handle.addEventListener("pointercancel",stop);
+ handle.addEventListener("keydown",event=>{
+  if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key))return;
+  event.preventDefault();
+  const rect=dock.getBoundingClientRect();
+  const step=event.shiftKey?30:10;
+  const dx=event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0;
+  const dy=event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0;
+  const x=Math.min(Math.max(0,rect.left+dx),Math.max(0,window.innerWidth-dock.offsetWidth));
+  const y=Math.min(Math.max(23,rect.top+dy),Math.max(23,window.innerHeight-dock.offsetHeight));
+  dock.style.left=x+"px";dock.style.top=y+"px";dock.style.right="auto";dock.style.bottom="auto";
+ });
+})();
 
 /* SLIDESHOW */
 let slideshowTimer=null,slideshowIndex=0;

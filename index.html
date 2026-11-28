@@ -120,6 +120,53 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 .main-btn:focus-visible,input:focus-visible{outline:2px solid #ffd1eb;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){#starField,.screen:before,.screen:after{display:none}.content{animation:none}}
 
+
+/* NEW FEATURE STYLES */
+.secret-trigger{display:block;margin:18px auto 0;background:transparent;border:1px solid rgba(255,180,220,.35);color:#ffd1e8;border-radius:30px;padding:10px 18px;cursor:pointer;transition:.3s}
+.secret-trigger:hover{background:rgba(255,120,190,.12);box-shadow:0 0 20px #9c4b9c}
+.secret-reveal{max-width:440px;margin:14px auto;padding:16px;border:1px solid #d77ab5;border-radius:16px;background:rgba(255,255,255,.08);animation:softAppear .7s both}
+.envelope-wrap{height:230px;display:grid;place-items:center;margin:12px auto}
+.envelope{width:210px;height:145px;position:relative;background:linear-gradient(135deg,#f3a4cf,#a66be0);border-radius:8px;box-shadow:0 15px 45px rgba(235,92,180,.25);animation:envelopeBob 3s ease-in-out infinite}
+.envelope:before,.envelope:after{content:"";position:absolute;bottom:0;width:0;height:0;border-style:solid;z-index:3}
+.envelope:before{left:0;border-width:72px 105px 0;border-color:#f7c3df transparent transparent}
+.envelope:after{right:0;border-width:72px 105px 0;border-color:#d78cc9 transparent transparent}
+.envelope-flap{position:absolute;top:0;left:0;width:0;height:0;border-left:105px solid transparent;border-right:105px solid transparent;border-top:85px solid #ffd5e9;transform-origin:top;animation:flapWave 3s ease-in-out infinite;z-index:4}
+.envelope-letter{position:absolute;left:50%;top:15px;transform:translateX(-50%);font-size:48px;z-index:2;animation:letterRise 3s ease-in-out infinite}
+@keyframes envelopeBob{50%{transform:translateY(-9px) rotate(-1deg)}}
+@keyframes flapWave{0%,100%{transform:rotateX(0)}50%{transform:rotateX(20deg)}}
+@keyframes letterRise{0%,100%{top:15px}50%{top:-14px}}
+.envelope-caption{margin-bottom:22px;color:#f3c9e2}
+.memory-timeline{position:relative;max-width:760px;margin:35px auto 10px;text-align:left}
+.memory-timeline:before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:linear-gradient(#ff8fc8,#a78bfa,transparent)}
+.timeline-item{position:relative;margin:0 0 22px 38px;padding:15px;border:1px solid rgba(255,160,220,.22);border-radius:16px;background:rgba(255,255,255,.065);backdrop-filter:blur(10px);animation:cardReveal .7s both}
+.timeline-item:before{content:"";position:absolute;left:-30px;top:22px;width:12px;height:12px;border-radius:50%;background:#ff9dce;box-shadow:0 0 14px #ff75b5}
+.timeline-item img{width:100%;max-height:210px;object-fit:cover;border-radius:11px;margin-top:10px}
+.timeline-item p{margin-top:5px}
+.playlist-panel{width:min(92vw,520px);padding:22px;margin:22px auto 10px;border:1px solid rgba(255,160,220,.28);border-radius:22px;background:rgba(255,255,255,.07);backdrop-filter:blur(14px);box-shadow:0 15px 50px rgba(0,0,0,.2)}
+.track-meta{display:flex;align-items:center;gap:14px;text-align:left}
+.track-disc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:conic-gradient(#ff8dc6,#a78bfa,#ff8dc6);box-shadow:0 0 20px #b75cae;animation:discSpin 7s linear infinite}
+@keyframes discSpin{to{transform:rotate(360deg)}}
+.track-meta strong,.track-meta small{display:block}.track-meta small{color:#d8b6d7;margin-top:4px}
+.music-progress{width:100%;accent-color:#ff8fc8;margin-top:20px;cursor:pointer}
+.time-row{display:flex;justify-content:space-between;color:#d8b6d7;font-size:12px}
+.countdown-clock{display:grid;grid-template-columns:repeat(4,minmax(65px,1fr));gap:10px;max-width:620px;margin:35px auto}
+.countdown-clock div{padding:18px 8px;border:1px solid rgba(255,160,220,.3);border-radius:17px;background:rgba(255,255,255,.07);box-shadow:0 0 25px rgba(190,80,170,.1)}
+.countdown-clock strong{display:block;font-size:clamp(25px,5vw,42px);color:#ffadd5;font-variant-numeric:tabular-nums}
+.countdown-clock span{display:block;color:#e5c9e2;font-size:12px;margin-top:5px}
+.countdown-done{font-size:22px;color:#ffb6dc;animation:heartbeat 1.4s infinite}
+.message-jar{width:150px;height:175px;margin:28px auto 18px;border:3px solid rgba(255,197,229,.7);border-radius:28px 28px 42px 42px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(176,102,218,.17));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 30px rgba(255,180,220,.12),0 0 35px rgba(207,89,184,.18);cursor:pointer;animation:jarWiggle 4s ease-in-out infinite}
+.message-jar:before{content:"";width:65px;height:17px;margin-top:-30px;border:3px solid #e8a9d2;border-radius:5px;background:#a66be0}
+.message-jar span{font-size:48px;filter:drop-shadow(0 0 10px #ff9acb)}
+.message-jar strong{letter-spacing:3px;font-size:12px}
+@keyframes jarWiggle{0%,90%,100%{transform:rotate(0)}92%{transform:rotate(-5deg)}96%{transform:rotate(5deg)}}
+.jar-message{max-width:520px;min-height:72px;margin:12px auto;padding:20px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,160,220,.25);color:#ffe0f0;font-size:18px;line-height:1.7}
+.jar-message.reveal{animation:jarReveal .65s cubic-bezier(.2,.8,.2,1)}
+@keyframes jarReveal{from{opacity:0;transform:translateY(15px) scale(.96);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+.finale-burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.finale-spark{position:absolute;left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;background:#ffd1e8;box-shadow:0 0 14px 4px #ff78bc;animation:finalePop 1.8s ease-out forwards}
+@keyframes finalePop{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+@media(max-width:520px){.countdown-clock{gap:6px}.countdown-clock div{padding:13px 4px}.playlist-controls .main-btn{padding:11px 13px}.timeline-item{margin-left:33px}}
+
 </style>
 </head>
 <body>
@@ -135,8 +182,17 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 
 <section id="openingScreen" class="screen">
 <div class="heart">🌹</div><h1 class="glow" id="openingTitle"></h1><p id="openingText"></p>
-<button class="main-btn" onclick="showScreen('letterScreen')">OPEN YOUR LETTER 💌</button>
+<button class="main-btn" onclick="showScreen('envelopeScreen')">OPEN YOUR LETTER 💌</button>
+ <button class="secret-trigger" onclick="toggleSecret()">Psst... a tiny secret ✨</button>
+ <p id="secretReveal" class="secret-reveal" hidden>You deserve kind words, happy moments and plenty of reasons to smile. 💗</p>
 </section>
+
+<section id="envelopeScreen" class="screen"><div class="content">
+ <h2 class="section-title">A message for you</h2>
+ <div class="envelope-wrap"><div class="envelope"><div class="envelope-letter">💌</div><div class="envelope-flap"></div><div class="envelope-front"></div></div></div>
+ <p class="envelope-caption">A little note, sealed with good wishes.</p>
+ <button class="main-btn" onclick="showScreen('letterScreen')">READ THE LETTER ✨</button>
+ </div></section>
 
 <section id="letterScreen" class="screen">
 <div class="content"><h2 class="section-title letter-glow">A Little Letter 💌</h2>
@@ -148,8 +204,15 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 <section id="photoScreen" class="screen"><div class="content">
 <h2 class="section-title">Beautiful Memories 📸</h2><p>Every picture holds a special moment.</p>
 <div class="gallery" id="photoGallery"></div>
-<div class="controls"><button class="main-btn" onclick="startSlideshow()">▶ SLIDESHOW</button><button class="main-btn" onclick="stopSlideshow()">■ STOP</button><button class="main-btn" onclick="showScreen('videoScreen')">WATCH VIDEOS 🎬</button></div>
+<div class="controls"><button class="main-btn" onclick="startSlideshow()">▶ SLIDESHOW</button><button class="main-btn" onclick="stopSlideshow()">■ STOP</button><button class="main-btn" onclick="showScreen('timelineScreen')">MEMORY TIMELINE 🕰️</button></div>
 </div></section>
+
+<section id="timelineScreen" class="screen"><div class="content">
+ <h2 class="section-title">A Timeline of Memories 🕰️</h2>
+ <p>Little moments collected in one place.</p>
+ <div id="memoryTimeline" class="memory-timeline"></div>
+ <div class="controls"><button class="main-btn" onclick="showScreen('videoScreen')">WATCH VIDEOS 🎬</button></div>
+ </div></section>
 
 <section id="videoScreen" class="screen"><div class="content">
 <h2 class="section-title">Special Videos 🎬</h2><p>Some moments deserve to be watched again.</p>
@@ -159,12 +222,39 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 
 <section id="musicScreen" class="screen"><div class="heart">🎵</div><h2 class="section-title">A Little Music</h2><p>Your selected music is waiting here.</p>
 <div class="controls"><button class="main-btn" onclick="playMusic()">▶ PLAY MUSIC</button><button class="main-btn" onclick="pauseMusic()">Ⅱ PAUSE MUSIC</button></div>
-<p id="musicStatus">Music is ready.</p>
+<div class="playlist-panel">
+ <div class="track-meta"><span class="track-disc">♫</span><div><strong id="trackTitle">Your special song</strong><small id="trackCount">Track 1</small></div></div>
+ <input id="musicProgress" class="music-progress" type="range" min="0" max="100" value="0" aria-label="Music progress">
+ <div class="time-row"><span id="musicCurrent">0:00</span><span id="musicDuration">0:00</span></div>
+ <div class="controls playlist-controls">
+ <button class="main-btn" onclick="previousTrack()">⏮ PREVIOUS</button>
+ <button class="main-btn" onclick="playMusic()">▶ PLAY</button>
+ <button class="main-btn" onclick="pauseMusic()">Ⅱ PAUSE</button>
+ <button class="main-btn" onclick="nextTrack()">NEXT ⏭</button>
+ </div>
+ </div>
+ <p id="musicStatus">Music is ready.</p>
 <div class="music-bars" id="musicBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="controls"><button class="main-btn" onclick="showScreen('finalScreen')">ONE LAST THING... 💖</button></div>
+<div class="controls"><button class="main-btn" onclick="showScreen('countdownScreen')">A LITTLE COUNTDOWN ⏳</button></div>
 </section>
 
-<section id="finalScreen" class="screen"><div class="heart">💖</div><h1 class="glow">The End?</h1><p id="finalMessage"></p>
+<section id="countdownScreen" class="screen"><div class="content">
+ <div class="heart">⏳</div><h2 class="section-title">Counting Down to a Special Day</h2>
+ <p id="countdownLabel">A little moment to look forward to.</p>
+ <div id="countdownClock" class="countdown-clock"><div><strong id="countDays">--</strong><span>Days</span></div><div><strong id="countHours">--</strong><span>Hours</span></div><div><strong id="countMinutes">--</strong><span>Minutes</span></div><div><strong id="countSeconds">--</strong><span>Seconds</span></div></div>
+ <p id="countdownDone" class="countdown-done" hidden>Today is the special day! ✨</p>
+ <div class="controls"><button class="main-btn" onclick="showScreen('jarScreen')">OPEN THE MESSAGE JAR 🫙</button></div>
+ </div></section>
+
+<section id="jarScreen" class="screen"><div class="content">
+ <h2 class="section-title">A Jar of Kind Words 🫙</h2>
+ <p>Tap the jar to discover a little message.</p>
+ <button class="message-jar" onclick="drawJarMessage()" aria-label="Reveal a kind message"><span>✨</span><strong>OPEN</strong></button>
+ <div id="jarMessage" class="jar-message" aria-live="polite">Your next little note is waiting...</div>
+ <div class="controls"><button class="main-btn" onclick="drawJarMessage()">ANOTHER MESSAGE 💗</button><button class="main-btn" onclick="showScreen('finalScreen')">THE GRAND FINALE ✨</button></div>
+ </div></section>
+
+<section id="finalScreen" class="screen"><div id="finaleBurst" class="finale-burst" aria-hidden="true"></div><div class="heart">💖</div><h1 class="glow">The End?</h1><p id="finalMessage"></p>
 <div style="margin-top:45px"><div class="final-credit">BUILD BY SAHIL</div><p style="margin-top:15px">Made with care ✨</p></div>
 <button class="main-btn" style="margin-top:35px" onclick="restart()">REPLAY EXPERIENCE</button>
 </section>
@@ -208,6 +298,23 @@ const VIDEOS=[
 
 /* MUSIC FILE */
 const MUSIC_FILE="music/lovemusic.mp3";
+
+/* EXTRA CUSTOM SETTINGS */
+const COUNTDOWN_TARGET = "2027-01-01T00:00:00"; // Change to your special date: YYYY-MM-DDTHH:MM:SS
+const COUNTDOWN_LABEL = "Until a day worth celebrating";
+const MUSIC_PLAYLIST = [
+ {src:MUSIC_FILE,title:"Your special song"}
+ // Add more: {src:"music/song2.mp3",title:"Another favourite"}
+];
+const JAR_MESSAGES = [
+ "May your days be filled with laughter and calm moments. 💗",
+ "Never forget how much good you can bring into the world. ✨",
+ "Wishing you confidence for every new adventure. 🌸",
+ "You deserve kindness, joy and wonderful memories. 💕",
+ "Keep being yourself and keep shining. 🌟",
+ "Small moments can become the sweetest memories. 🌷"
+];
+
 
 const music=document.getElementById("backgroundMusic");
 music.src=MUSIC_FILE;
@@ -331,6 +438,96 @@ function createParticle(){
  setTimeout(()=>el.remove(),duration*1000);
 }
 setInterval(createParticle,450);
+
+
+/* NEW FEATURE LOGIC */
+function toggleSecret(){
+ const panel=document.getElementById("secretReveal");
+ panel.hidden=!panel.hidden;
+ if(!panel.hidden)panel.classList.add("reveal");
+}
+function drawJarMessage(){
+ const message=document.getElementById("jarMessage");
+ if(!JAR_MESSAGES.length)return;
+ let choice=Math.floor(Math.random()*JAR_MESSAGES.length);
+ if(JAR_MESSAGES.length>1 && message.dataset.last!==undefined && choice===Number(message.dataset.last))choice=(choice+1)%JAR_MESSAGES.length;
+ message.dataset.last=String(choice);
+ message.textContent=JAR_MESSAGES[choice];
+ message.classList.remove("reveal");void message.offsetWidth;message.classList.add("reveal");
+}
+function buildTimeline(){
+ const timeline=document.getElementById("memoryTimeline");
+ if(!timeline)return;
+ timeline.innerHTML="";
+ PHOTOS.forEach((photo,index)=>{
+  const item=document.createElement("article");item.className="timeline-item";
+  const heading=document.createElement("strong");heading.textContent=photo.date||("Memory "+(index+1));
+  const caption=document.createElement("p");caption.textContent=photo.caption||"A moment to remember";
+  const image=document.createElement("img");image.src=photo.src;image.alt=photo.caption||"Memory";image.loading="lazy";
+  item.append(heading,caption,image);timeline.appendChild(item);
+ });
+}
+buildTimeline();
+
+/* COUNTDOWN: edit COUNTDOWN_TARGET above to choose the date. */
+document.getElementById("countdownLabel").textContent=COUNTDOWN_LABEL;
+function updateCountdown(){
+ const target=new Date(COUNTDOWN_TARGET).getTime();
+ const remaining=target-Date.now();
+ if(!Number.isFinite(target)){document.getElementById("countdownLabel").textContent="Please set a valid COUNTDOWN_TARGET in the code.";return}
+ if(remaining<=0){
+  ["countDays","countHours","countMinutes","countSeconds"].forEach(id=>document.getElementById(id).textContent="00");
+  document.getElementById("countdownDone").hidden=false;return;
+ }
+ const units={countDays:Math.floor(remaining/86400000),countHours:Math.floor(remaining/3600000)%24,countMinutes:Math.floor(remaining/60000)%60,countSeconds:Math.floor(remaining/1000)%60};
+ Object.entries(units).forEach(([id,value])=>document.getElementById(id).textContent=String(value).padStart(2,"0"));
+}
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+/* MINI PLAYLIST CONTROLS; existing MUSIC_FILE remains the default track. */
+let currentTrackIndex=0;
+const progressControl=document.getElementById("musicProgress");
+function formatTime(seconds){if(!Number.isFinite(seconds))return "0:00";const m=Math.floor(seconds/60),sec=Math.floor(seconds%60);return m+":"+String(sec).padStart(2,"0")}
+function loadTrack(index,autoplay=false){
+ if(!Array.isArray(MUSIC_PLAYLIST)||!MUSIC_PLAYLIST.length)return;
+ currentTrackIndex=(index+MUSIC_PLAYLIST.length)%MUSIC_PLAYLIST.length;
+ const track=MUSIC_PLAYLIST[currentTrackIndex];
+ music.src=track.src;
+ document.getElementById("trackTitle").textContent=track.title||"Untitled track";
+ document.getElementById("trackCount").textContent="Track "+(currentTrackIndex+1)+" of "+MUSIC_PLAYLIST.length;
+ progressControl.value=0;document.getElementById("musicCurrent").textContent="0:00";document.getElementById("musicDuration").textContent="0:00";
+ if(autoplay)playMusic();
+}
+function nextTrack(){loadTrack(currentTrackIndex+1,true)}
+function previousTrack(){if(music.currentTime>3){music.currentTime=0;return}loadTrack(currentTrackIndex-1,true)}
+music.addEventListener("loadedmetadata",()=>{document.getElementById("musicDuration").textContent=formatTime(music.duration)});
+music.addEventListener("timeupdate",()=>{
+ document.getElementById("musicCurrent").textContent=formatTime(music.currentTime);
+ if(Number.isFinite(music.duration)&&music.duration>0)progressControl.value=(music.currentTime/music.duration)*100;
+});
+progressControl.addEventListener("input",()=>{if(Number.isFinite(music.duration)&&music.duration>0)music.currentTime=(Number(progressControl.value)/100)*music.duration});
+music.addEventListener("ended",()=>{if(MUSIC_PLAYLIST.length>1)loadTrack(currentTrackIndex+1,true)});
+loadTrack(0,false);
+
+/* GRAND FINALE SPARKLE BURSTS */
+const finaleScreen=document.getElementById("finalScreen");
+const finaleBurst=document.getElementById("finaleBurst");
+const finaleObserver=new MutationObserver(()=>{
+ if(finaleScreen.classList.contains("active")){
+  for(let i=0;i<34;i++){
+   const spark=document.createElement("span");spark.className="finale-spark";
+   spark.style.setProperty("--x",Math.random()*100+"%");
+   spark.style.setProperty("--y",(15+Math.random()*70)+"%");
+   spark.style.setProperty("--dx",(Math.random()*180-90)+"px");
+   spark.style.setProperty("--dy",(Math.random()*180-90)+"px");
+   spark.style.animationDelay=(Math.random()*.9)+"s";
+   finaleBurst.appendChild(spark);setTimeout(()=>spark.remove(),2800);
+  }
+ }
+});
+finaleObserver.observe(finaleScreen,{attributes:true,attributeFilter:["class"]});
+
 
 /* REPLAY */
 function restart(){

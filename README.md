@@ -148,3 +148,7 @@ If this repository or its GitHub Pages site is public, files committed to it—i
 ---
 
 Created by **Sahil**.
+
+
+## Spotify player
+The site includes a Spotify embed frame. Set SPOTIFY_PLAYLIST_URL near the top of js/app.js to a Spotify share URL for a playlist, album, track, artist, show or episode. The embedded Spotify player supplies its own playback and track-selection controls. Spotify Free ads and account restrictions may apply. The frame remains a placeholder until a link is configured.

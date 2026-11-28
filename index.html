@@ -554,9 +554,13 @@ function stopSlideshow(){
  closeViewer();
 }
 
-/* FLOATING PARTICLES */
+/* FLOATING PARTICLES: capped and paused when the page is hidden. */
 const particles=["💗","💕","✨","🌸","💖","🌹"];
+const MAX_PARTICLES=12;
+let particleTimer=null;
 function createParticle(){
+ if(document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ if(document.querySelectorAll(".particle").length>=MAX_PARTICLES)return;
  const el=document.createElement("div");el.className="particle";
  el.textContent=particles[Math.floor(Math.random()*particles.length)];
  el.style.left=Math.random()*100+"vw";
@@ -564,9 +568,20 @@ function createParticle(){
  const duration=5+Math.random()*6;
  el.style.animationDuration=duration+"s";
  document.body.appendChild(el);
- setTimeout(()=>el.remove(),duration*1000);
+ window.setTimeout(()=>el.remove(),duration*1000);
 }
-setInterval(createParticle,450);
+function startParticleEffects(){
+ if(particleTimer===null && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+  particleTimer=window.setInterval(createParticle,1400);
+ }
+}
+function stopParticleEffects(){
+ if(particleTimer!==null){clearInterval(particleTimer);particleTimer=null}
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)stopParticleEffects();else startParticleEffects();
+});
+startParticleEffects();
 
 
 /* NEW FEATURE LOGIC */
@@ -617,7 +632,7 @@ function updateEventCountdowns(){COUNTDOWN_EVENTS.forEach((event,i)=>{const el=d
 function updateGiftLock(){const button=document.getElementById("mysteryGiftButton");if(!button)return;const unlocked=isCountdownComplete();button.disabled=!unlocked;document.getElementById("giftLockText").textContent=unlocked?"The countdown is complete. Your mystery gift is ready.":"This gift stays locked until the main countdown finishes."}
 function openMysteryGift(){if(!isCountdownComplete()){updateGiftLock();return}document.getElementById("mysteryGiftReveal").hidden=false;document.getElementById("mysteryGiftMessage").textContent=SETTINGS.SPECIAL_MESSAGE;document.getElementById("mysteryGiftButton").disabled=true}
 buildMemoryWall();buildSecretLetters();buildStarMap();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();
-setInterval(updateEventCountdowns,1000);
+/* Event countdowns use the shared timer below. */
 
 
 /* COUNTDOWN: the special message is locked until the exact target timestamp. */
@@ -798,9 +813,7 @@ function addPointerSparkle(x,y){
  document.body.appendChild(sparkle);
  setTimeout(()=>sparkle.remove(),1150);
 }
-document.addEventListener("pointermove",e=>{
- if(e.pointerType==="mouse" && Math.random()>.72)addPointerSparkle(e.clientX,e.clientY);
-},{passive:true});
+/* Continuous pointer sparkles disabled to reduce background work. */
 
 </script>
 </body>

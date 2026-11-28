@@ -254,23 +254,33 @@ VIDEOS.forEach(video=>{
  card.append(player,caption);videoGallery.appendChild(card);
 });
 
-/* MUSIC — controlled from the Memory Wall toggle */
-function syncMusicToggle(){
+/* SPOTIFY MUSIC — the Memory Wall toggle mounts/removes the Spotify player.
+   Spotify's cross-origin iframe cannot be controlled with this page's local play/pause code.
+   OFF removes the iframe; ON displays it so the visitor can press Spotify's Play button. */
+const SPOTIFY_EMBED_URL="https://open.spotify.com/embed/playlist/5HNN0651C5N5zFp7qcI3vM?utm_source=generator";
+function syncMusicToggle(isOn){
  const button=document.getElementById("memoryMusicToggle");
- if(!button)return;
- const playing=!music.paused;
- button.textContent=playing?"♫ Music: ON":"♫ Music: OFF";
- button.setAttribute("aria-pressed",String(playing));
+ const player=document.getElementById("memorySpotifyPlayer");
+ if(!button||!player)return;
+ button.textContent=isOn?"♫ Spotify: ON — press Play below":"♫ Spotify: OFF";
+ button.setAttribute("aria-pressed",String(isOn));
+ player.hidden=!isOn;
+ if(!isOn){player.replaceChildren();return}
+ if(player.querySelector("iframe"))return;
+ const embed=document.createElement("iframe");
+ embed.title="Spotify playlist player";
+ embed.src=SPOTIFY_EMBED_URL;
+ embed.width="100%";embed.height="352";
+ embed.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+ embed.loading="lazy";embed.style.border="0";embed.style.borderRadius="16px";
+ player.appendChild(embed);
 }
-async function playMusic(){
- try{await music.play();}
- catch(error){console.warn("Music could not start. Check that music/lovemusic.mp3 exists.",error);}
- syncMusicToggle();
+function toggleMusic(){
+ const button=document.getElementById("memoryMusicToggle");
+ const isOn=button?.getAttribute("aria-pressed")==="true";
+ if(!isOn)pauseMusic();
+ syncMusicToggle(!isOn);
 }
-function pauseMusic(){music.pause();syncMusicToggle()}
-function toggleMusic(){if(music.paused)playMusic();else pauseMusic()}
-music.addEventListener("play",syncMusicToggle);
-music.addEventListener("pause",syncMusicToggle);
 
 /* SLIDESHOW */
 let slideshowTimer=null,slideshowIndex=0;
@@ -446,8 +456,13 @@ function buildMemoryWall(){
    const title=document.createElement("strong");title.textContent=photo.caption||("Memory "+(index+1));
    const date=document.createElement("small");date.textContent=photo.date||("Memory "+(index+1));
    card.append(img,title,date);card.addEventListener("click",()=>openViewer(photo.src,photo.caption||"Memory"));
-   const remove=document.createElement("button");remove.type="button";remove.className="remove-memory-btn";remove.textContent="×";remove.title="Remove this memory";remove.setAttribute("aria-label","Remove "+(photo.caption||"memory"));remove.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(!copy)removeMemory(photo)});
-   wrap.append(card,remove);row.appendChild(wrap);
+   wrap.appendChild(card);
+   if(!copy){
+    const remove=document.createElement("button");remove.type="button";remove.className="remove-memory-btn";remove.textContent="REMOVE ×";remove.title="Remove this memory";remove.setAttribute("aria-label","Remove "+(photo.caption||"memory"));
+    remove.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();removeMemory(photo)});
+    wrap.appendChild(remove);
+   }
+   row.appendChild(wrap);
   };
   photos.forEach((photo,index)=>addCard(photo,index,false));
   photos.forEach((photo,index)=>addCard(photo,index,true));

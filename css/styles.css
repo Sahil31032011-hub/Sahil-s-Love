@@ -282,3 +282,12 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 .remove-memory-btn{position:absolute;z-index:8;top:-12px;right:-9px;width:29px;height:29px;padding:0;border:2px solid #fff8e9;border-radius:50%;background:#a92f55;color:#fff;font:700 21px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .remove-memory-btn:hover,.remove-memory-btn:focus-visible{background:#d13c68;transform:scale(1.1);outline:2px solid #fff}
 @media(max-width:600px){.hanging-memory{flex-basis:145px;width:145px}}
+
+
+/* Spotify controls inside the Memory Wall */
+.memory-spotify-player{width:min(100%,640px);margin:0 auto 24px;padding:12px;border:1px solid rgba(255,160,220,.35);border-radius:20px;background:rgba(20,12,35,.82);box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.memory-spotify-player[hidden]{display:none}
+.memory-spotify-player iframe{display:block;width:100%;min-height:352px;max-width:100%}
+/* Clear, visible remove action for each original memory card */
+.remove-memory-btn{display:block;position:relative;top:auto;right:auto;width:auto;height:auto;margin:8px auto 0;padding:7px 12px;border:1px solid rgba(255,220,230,.55);border-radius:999px;background:#8f294c;color:#fff;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.remove-memory-btn:hover,.remove-memory-btn:focus-visible{background:#c43e68;transform:translateY(-1px);outline:2px solid #fff}

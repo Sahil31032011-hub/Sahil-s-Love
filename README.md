@@ -1,6 +1,6 @@
 # Sahil's Love
 
-A personal, interactive surprise website built with HTML, CSS and JavaScript. It brings together a countdown, a letter, photos, videos, music and animated reveal screens in one browser experience.
+A personal, interactive surprise website built with HTML, CSS and JavaScript. It brings together a countdown, a letter, photos, videos, music and animated reveal screens in one browser experience. An optional Python backend starter is included for a server-controlled countdown.
 
 ## Features
 
@@ -19,9 +19,9 @@ A personal, interactive surprise website built with HTML, CSS and JavaScript. It
 
 ## Countdown behaviour
 
-The special message is locked until the configured countdown target is reached. When the timer reaches zero, the message unlocks. If the countdown screen is open at that moment, the message can appear automatically; otherwise, the unlocked-message button is available.
+The current browser countdown in `index.html` uses the visitor's device clock. The optional Python API in `backend/` can calculate the remaining time using a server clock instead.
 
-The countdown uses the visitor's device clock. It is intended for a personal surprise, not as a secure or tamper-proof timer.
+**Important:** the Python API is a starter and is not yet connected to the website's browser countdown. It must be deployed separately and the frontend must be configured to call its URL before it can control the on-page countdown.
 
 ## Personalize the website
 
@@ -35,7 +35,7 @@ Open `index.html` and find the `SETTINGS` object. Change the placeholder values,
 - `SPECIAL_MESSAGE`
 - `COUNTDOWN_TARGET` and `COUNTDOWN_LABEL`
 
-Use a date and time in the format `YYYY-MM-DDTHH:MM:SS` for `COUNTDOWN_TARGET`. The countdown is evaluated using the visitor's local device time.
+Use a date and time in the format `YYYY-MM-DDTHH:MM:SS` for the browser's `COUNTDOWN_TARGET`. The browser version is evaluated using the visitor's local device time.
 
 ## Add your own photos, videos and music
 
@@ -57,7 +57,27 @@ Example playlist entry:
 
 Keep filenames and paths exactly aligned, including uppercase and lowercase letters.
 
-## Run locally
+## Python backend (optional)
+
+The `backend/` folder contains a small Flask API:
+
+- `GET /api/health` checks that the API is running.
+- `GET /api/countdown` returns the target time, server time, remaining seconds and unlock status.
+- `requirements.txt` lists the Python packages.
+- `backend/README.md` explains local setup and deployment.
+
+To run it locally, install Python 3.10+, open a terminal in `backend/`, create and activate a virtual environment, then run:
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+The API runs at `http://127.0.0.1:5000`. For deployment, use the start command `gunicorn app:app` and set `COUNTDOWN_TARGET` to an ISO-8601 date/time with a timezone offset, for example `2027-01-01T00:00:00+05:30`.
+
+GitHub Pages cannot run Python. Keep the frontend on GitHub Pages and deploy the Python backend separately to a Python-compatible host. Follow `backend/README.md` for details. The API is not yet wired into `index.html`.
+
+## Run the website locally
 
 1. Download or clone this repository.
 2. Keep `index.html` and the `photos/`, `videos/` and `music/` folders together.
@@ -82,7 +102,8 @@ If this repository or its GitHub Pages site is public, files committed to it—i
 - HTML
 - CSS
 - JavaScript
-- GitHub Pages (optional hosting)
+- Python and Flask (optional backend)
+- GitHub Pages (frontend hosting)
 
 ---
 

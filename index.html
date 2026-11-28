@@ -173,7 +173,7 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 /* CLOTHESLINE MEMORY WALL */
 .memory-wall{width:100vw;max-width:none;margin:30px 0 24px;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;gap:24px;overflow:hidden;padding:14px 0 24px;background:radial-gradient(ellipse at 50% 0,rgba(255,191,218,.12),transparent 65%)}
 .rassi-track{position:relative;width:100%;overflow:hidden;padding:28px 0 10px}
-.rassi-rope{position:absolute;left:0;top:0;width:100%;height:44px;overflow:visible;pointer-events:none;z-index:1}
+.rassi-rope{position:absolute;left:0;top:0;width:100%;height:76px;overflow:visible;pointer-events:none;z-index:1}.rassi-track{touch-action:pan-y}.rassi-rope path{transition:stroke .2s ease}
 .rassi-rope path{fill:none;stroke:#c99a72;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .rassi-row{display:flex;align-items:flex-start;gap:2.5rem;width:max-content;padding:0 1.25rem;will-change:transform}
 .rassi-row.move-left{animation:slideLeft 48s linear infinite}
@@ -646,7 +646,39 @@ function buildMemoryWall(){
   track.setAttribute("aria-label",direction==="left"?"Photos moving left":"Photos moving right");
   const rope=document.createElementNS("http://www.w3.org/2000/svg","svg");
   rope.setAttribute("class","rassi-rope");rope.setAttribute("viewBox","0 0 1000 44");rope.setAttribute("preserveAspectRatio","none");rope.setAttribute("aria-hidden","true");
-  const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M0,5 Q500,43 1000,5");rope.appendChild(path);track.appendChild(rope);
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M0,5 Q500,43 1000,5");rope.setAttribute("viewBox","0 0 1000 120");rope.setAttribute("preserveAspectRatio","none");rope.style.height="76px";rope.appendChild(path);track.appendChild(rope);
+  /* Pointer-driven spring: hover close to the rope or drag anywhere on its track. */
+  const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!reducedMotion){
+   let currentX=500,currentY=43,targetX=500,targetY=43,dragging=false,frame=0;
+   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+   const animateRope=()=>{
+    frame=0;
+    currentX+=(targetX-currentX)*.16;
+    currentY+=(targetY-currentY)*.16;
+    path.setAttribute("d","M0,5 Q"+currentX.toFixed(1)+","+currentY.toFixed(1)+" 1000,5");
+    if(Math.abs(targetX-currentX)>.35||Math.abs(targetY-currentY)>.35){frame=requestAnimationFrame(animateRope)}
+   };
+   const moveRope=(event)=>{
+    const rect=track.getBoundingClientRect();
+    const localX=clamp((event.clientX-rect.left)/Math.max(rect.width,1),0,1);
+    const localY=event.clientY-rect.top;
+    if(dragging||localY<105){
+     targetX=localX*1000;
+     targetY=clamp(43+(localY-22)*.72,12,108);
+     if(!frame)frame=requestAnimationFrame(animateRope);
+    }else{
+     targetX=500;targetY=43;
+     if(!frame)frame=requestAnimationFrame(animateRope);
+    }
+   };
+   track.addEventListener("pointermove",moveRope,{passive:true});
+   track.addEventListener("pointerdown",event=>{dragging=true;moveRope(event);});
+   const releaseRope=()=>{dragging=false;targetX=500;targetY=43;if(!frame)frame=requestAnimationFrame(animateRope)};
+   track.addEventListener("pointerup",releaseRope);
+   track.addEventListener("pointercancel",releaseRope);
+   track.addEventListener("pointerleave",releaseRope);
+  }
   const row=document.createElement("div");row.className="rassi-row "+(direction==="left"?"move-left":"move-right");
   const addCard=(photo,index,copy)=>{
    const card=document.createElement("button");card.type="button";card.className="hanging-photo";card.setAttribute("aria-label","Open memory: "+(photo.caption||("Memory "+(index+1))));

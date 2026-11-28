@@ -255,7 +255,7 @@ function syncMusicToggle(isOn){
  const embed=document.createElement("iframe");
  embed.title="Spotify background playlist player";
  embed.src=SPOTIFY_EMBED_URL;
- embed.width="320";embed.height="152";
+ embed.width="250";embed.height="152";
  embed.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
  embed.loading="eager";embed.style.border="0";embed.style.borderRadius="12px";
  embed.setAttribute("allowfullscreen","");

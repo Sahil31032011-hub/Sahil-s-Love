@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090613">
+<title>A Special Surprise | Built by Sahil</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#ff75b5;--purple:#a78bfa;--bg:#090613}
+body{background:var(--bg);color:#fff;font-family:Georgia,serif;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+.screen{min-height:100vh;display:none;align-items:center;justify-content:center;flex-direction:column;padding:25px;text-align:center;position:relative;overflow:hidden}
+.screen.active{display:flex;animation:fadeIn 1.1s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+#lockScreen{background:radial-gradient(circle at 50% 10%,#54214e,transparent 55%),linear-gradient(135deg,#090613,#1a0b27)}
+#openingScreen{background:radial-gradient(circle at center,#51204d,transparent 65%),#090613}
+.glow{text-shadow:0 0 20px #ff75b5,0 0 45px #a78bfa}
+.heart{font-size:65px;animation:heartbeat 1.5s infinite;margin-bottom:25px}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+h1{font-size:clamp(32px,7vw,65px);margin-bottom:20px}
+p{line-height:1.8;color:#e8dbea}
+.password-box{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input{padding:15px;border-radius:30px;border:1px solid #d879c5;outline:none;background:#1c1028;color:#fff;text-align:center;font-size:16px;width:230px}
+.main-btn{padding:14px 28px;border:0;border-radius:30px;color:#fff;font-size:16px;background:linear-gradient(90deg,#e44c9a,#8859d9);box-shadow:0 0 20px #bd50b5;transition:.3s}
+.main-btn:hover{transform:scale(1.06);box-shadow:0 0 35px #ed69c5}
+.small-note{margin-top:20px;color:#c5a8d1;font-size:13px}
+#message{color:#ff9acb;margin-top:15px}
+.particle{position:fixed;bottom:-35px;pointer-events:none;z-index:10;animation:floatUp linear forwards;opacity:.8}
+@keyframes floatUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+.content{max-width:900px;width:100%;position:relative;z-index:2}
+.section-title{font-size:clamp(30px,6vw,48px);color:#ff9bd0;margin-bottom:20px}
+.love-letter{background:rgba(255,255,255,.06);border:1px solid rgba(255,150,220,.3);border-radius:22px;padding:30px;max-width:750px;min-height:180px;margin:20px auto;line-height:2;box-shadow:0 0 35px rgba(210,80,180,.12);text-align:left}
+.typewriter-text{white-space:pre-wrap;line-height:2;font-size:17px;color:#ffe0f0;overflow-wrap:anywhere}
+.cursor{display:inline-block;color:#ff75b5;animation:blink .7s infinite;font-weight:bold;font-size:20px}
+@keyframes blink{50%{opacity:0}}
+.letter-glow{animation:letterGlow 2s ease-in-out infinite alternate}
+@keyframes letterGlow{from{text-shadow:0 0 5px #ff75b5}to{text-shadow:0 0 25px #ff75b5,0 0 40px #a855f7}}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;width:100%;margin-top:30px}
+.photo-card,.video-card{background:rgba(255,255,255,.07);padding:12px;border-radius:18px;border:1px solid rgba(255,150,220,.25);transition:.4s}
+.photo-card:hover,.video-card:hover{transform:translateY(-8px);box-shadow:0 0 25px #b54c9b}
+.photo-card img{width:100%;height:250px;object-fit:cover;border-radius:12px;cursor:pointer}
+.video-card video{width:100%;border-radius:12px;background:#000;max-height:300px}
+.caption{margin-top:12px;color:#ffc3e1}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+#musicStatus{font-size:13px;margin-top:12px;color:#d5b7e9}
+#viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:100;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+#viewer img{max-width:95%;max-height:80vh;border-radius:15px;box-shadow:0 0 35px #c34ca9}
+#viewerCaption{color:#ffc3e1;margin-top:15px}
+#viewer button{margin-top:20px}
+.final-credit{font-size:clamp(25px,6vw,55px);color:#ff9bce;animation:credit 3s infinite alternate}
+@keyframes credit{from{text-shadow:0 0 10px #e65ca9}to{text-shadow:0 0 40px #a855f7,0 0 70px #e65ca9}}
+@media(max-width:600px){.love-letter{padding:20px}.gallery{grid-template-columns:1fr}.main-btn{font-size:14px}}
+</style>
+</head>
+<body>
+<audio id="backgroundMusic" loop preload="metadata"><source src="music/lovemusic.mp3" type="audio/mpeg"></audio>
+
+<section id="lockScreen" class="screen active">
+<div class="heart">💗</div><h1 class="glow">A Little Surprise</h1>
+<p>Someone has prepared something special for you...</p>
+<div class="password-box"><input type="password" id="passwordInput" placeholder="Enter secret password" autocomplete="off"><button class="main-btn" onclick="unlock()">OPEN ✨</button></div>
+<p id="message"></p><div class="small-note">A little world made with care.</div>
+</section>
+
+<section id="openingScreen" class="screen">
+<div class="heart">🌹</div><h1 class="glow" id="openingTitle"></h1><p id="openingText"></p>
+<button class="main-btn" onclick="showScreen('letterScreen')">OPEN YOUR LETTER 💌</button>
+</section>
+
+<section id="letterScreen" class="screen">
+<div class="content"><h2 class="section-title letter-glow">A Little Letter 💌</h2>
+<div class="love-letter"><div id="letterContent" class="typewriter-text"></div><span class="cursor" id="letterCursor">|</span></div>
+<div class="controls"><button class="main-btn" id="skipTyping" onclick="finishTyping()">SKIP TYPING</button>
+<button class="main-btn" id="letterNext" onclick="showScreen('photoScreen')" style="display:none">SEE THE MEMORIES ✨</button></div>
+</div></section>
+
+<section id="photoScreen" class="screen"><div class="content">
+<h2 class="section-title">Beautiful Memories 📸</h2><p>Every picture holds a special moment.</p>
+<div class="gallery" id="photoGallery"></div>
+<div class="controls"><button class="main-btn" onclick="startSlideshow()">▶ SLIDESHOW</button><button class="main-btn" onclick="stopSlideshow()">■ STOP</button><button class="main-btn" onclick="showScreen('videoScreen')">WATCH VIDEOS 🎬</button></div>
+</div></section>
+
+<section id="videoScreen" class="screen"><div class="content">
+<h2 class="section-title">Special Videos 🎬</h2><p>Some moments deserve to be watched again.</p>
+<div class="gallery" id="videoGallery"></div>
+<div class="controls"><button class="main-btn" onclick="showScreen('musicScreen')">NEXT 🎵</button></div>
+</div></section>
+
+<section id="musicScreen" class="screen"><div class="heart">🎵</div><h2 class="section-title">A Little Music</h2><p>Your selected music is waiting here.</p>
+<div class="controls"><button class="main-btn" onclick="playMusic()">▶ PLAY MUSIC</button><button class="main-btn" onclick="pauseMusic()">Ⅱ PAUSE MUSIC</button></div>
+<p id="musicStatus">Music is ready.</p>
+<div class="controls"><button class="main-btn" onclick="showScreen('finalScreen')">ONE LAST THING... 💖</button></div>
+</section>
+
+<section id="finalScreen" class="screen"><div class="heart">💖</div><h1 class="glow">The End?</h1><p id="finalMessage"></p>
+<div style="margin-top:45px"><div class="final-credit">BUILD BY SAHIL</div><p style="margin-top:15px">Made with care ✨</p></div>
+<button class="main-btn" style="margin-top:35px" onclick="restart()">REPLAY EXPERIENCE</button>
+</section>
+
+<div id="viewer"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><button class="main-btn" onclick="closeViewer()">CLOSE ✕</button></div>
+
+<script>
+/* CUSTOMIZE THESE SETTINGS */
+const SETTINGS={
+ PASSWORD:"love123",
+ NAME:"Someone Special",
+ OPENING_MESSAGE:"This little surprise was created just for you.",
+ LETTER:`Dear Someone Special,
+
+Some people make ordinary days feel special.
+
+This little website is a collection of memories,
+music, pictures and a few words.
+
+I hope it brings a smile to your face.
+
+Keep smiling and enjoy this little surprise.
+
+With best wishes,
+Sahil 💗`,
+ FINAL_MESSAGE:"Thank you for being a special part of this little surprise. Keep smiling! 💗"
+};
+
+/* ADD YOUR OWN PHOTO PATHS AND CAPTIONS */
+const PHOTOS=[
+ {src:"photos/photo1.jpg",caption:"A beautiful memory 💗"},
+ {src:"photos/photo2.jpg",caption:"A special moment 🌸"},
+ {src:"photos/photo3.jpg",caption:"A memory to remember ✨"}
+];
+
+/* ADD YOUR OWN VIDEO PATHS AND CAPTIONS */
+const VIDEOS=[
+ {src:"videos/video1.mp4",caption:"A special video 💕"},
+ {src:"videos/video2.mp4",caption:"Another beautiful memory 🌷"}
+];
+
+/* MUSIC FILE */
+const MUSIC_FILE="music/lovemusic.mp3";
+
+const music=document.getElementById("backgroundMusic");
+music.src=MUSIC_FILE;
+document.getElementById("openingTitle").textContent="For "+SETTINGS.NAME;
+document.getElementById("openingText").textContent=SETTINGS.OPENING_MESSAGE;
+document.getElementById("finalMessage").textContent=SETTINGS.FINAL_MESSAGE;
+
+/* PASSWORD */
+function unlock(){
+ const entered=document.getElementById("passwordInput").value;
+ if(entered!==SETTINGS.PASSWORD){
+  document.getElementById("message").textContent="Incorrect password. Try again.";
+  return;
+ }
+ document.getElementById("message").textContent="";
+ showScreen("openingScreen");
+ playMusic();
+}
+document.getElementById("passwordInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+
+/* SCREEN NAVIGATION */
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="letterScreen")startTypewriter();
+ if(id!=="videoScreen")document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
+ if(id!=="photoScreen")stopSlideshow();
+}
+
+/* TYPEWRITER LETTER */
+let typingTimer=null,typingIndex=0,isTyping=false;
+function startTypewriter(){
+ clearInterval(typingTimer);
+ const target=document.getElementById("letterContent");
+ target.textContent="";
+ typingIndex=0;
+ document.getElementById("letterNext").style.display="none";
+ document.getElementById("skipTyping").style.display="inline-block";
+ document.getElementById("letterCursor").style.display="inline-block";
+ isTyping=true;
+ const text=SETTINGS.LETTER;
+ typingTimer=setInterval(()=>{
+  if(typingIndex<text.length){
+   target.textContent+=text.charAt(typingIndex++);
+  }else finishTyping();
+ },45);
+}
+function finishTyping(){
+ if(!isTyping)return;
+ clearInterval(typingTimer);
+ typingTimer=null;
+ document.getElementById("letterContent").textContent=SETTINGS.LETTER;
+ document.getElementById("letterNext").style.display="inline-block";
+ document.getElementById("skipTyping").style.display="none";
+ document.getElementById("letterCursor").style.display="none";
+ isTyping=false;
+}
+
+/* BUILD PHOTO GALLERY */
+const photoGallery=document.getElementById("photoGallery");
+PHOTOS.forEach(photo=>{
+ const card=document.createElement("div");card.className="photo-card";
+ const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption;img.loading="lazy";
+ img.addEventListener("click",()=>openViewer(photo.src,photo.caption));
+ const caption=document.createElement("div");caption.className="caption";caption.textContent=photo.caption;
+ card.append(img,caption);photoGallery.appendChild(card);
+});
+
+/* IMAGE VIEWER */
+function openViewer(src,caption=""){
+ document.getElementById("viewerImage").src=src;
+ document.getElementById("viewerCaption").textContent=caption;
+ document.getElementById("viewer").style.display="flex";
+}
+function closeViewer(){
+ document.getElementById("viewer").style.display="none";
+ document.getElementById("viewerImage").src="";
+}
+
+/* BUILD VIDEO GALLERY */
+const videoGallery=document.getElementById("videoGallery");
+VIDEOS.forEach(video=>{
+ const card=document.createElement("div");card.className="video-card";
+ const player=document.createElement("video");
+ player.src=video.src;player.controls=true;player.playsInline=true;player.preload="metadata";
+ const caption=document.createElement("div");caption.className="caption";caption.textContent=video.caption;
+ card.append(player,caption);videoGallery.appendChild(card);
+});
+
+/* MUSIC */
+async function playMusic(){
+ try{await music.play();document.getElementById("musicStatus").textContent="♪ Music is playing";}
+ catch(e){document.getElementById("musicStatus").textContent="Press PLAY MUSIC to start the music.";}
+}
+function pauseMusic(){music.pause();document.getElementById("musicStatus").textContent="Music paused."}
+
+/* SLIDESHOW */
+let slideshowTimer=null,slideshowIndex=0;
+function startSlideshow(){
+ if(!PHOTOS.length)return;
+ stopSlideshow();slideshowIndex=0;showSlide();
+ slideshowTimer=setInterval(()=>{slideshowIndex=(slideshowIndex+1)%PHOTOS.length;showSlide()},3000);
+}
+function showSlide(){const photo=PHOTOS[slideshowIndex];openViewer(photo.src,photo.caption)}
+function stopSlideshow(){
+ if(slideshowTimer){clearInterval(slideshowTimer);slideshowTimer=null}
+ closeViewer();
+}
+
+/* FLOATING PARTICLES */
+const particles=["💗","💕","✨","🌸","💖","🌹"];
+function createParticle(){
+ const el=document.createElement("div");el.className="particle";
+ el.textContent=particles[Math.floor(Math.random()*particles.length)];
+ el.style.left=Math.random()*100+"vw";
+ el.style.fontSize=(15+Math.random()*22)+"px";
+ const duration=5+Math.random()*6;
+ el.style.animationDuration=duration+"s";
+ document.body.appendChild(el);
+ setTimeout(()=>el.remove(),duration*1000);
+}
+setInterval(createParticle,450);
+
+/* REPLAY */
+function restart(){
+ clearInterval(typingTimer);typingTimer=null;isTyping=false;
+ stopSlideshow();
+ document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
+ music.pause();music.currentTime=0;
+ document.getElementById("passwordInput").value="";
+ showScreen("lockScreen");
+}
+</script>
+</body>
+</html>

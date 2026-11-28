@@ -284,7 +284,7 @@ function syncMusicToggle(isOn){
 function toggleMusic(){
  const button=document.getElementById("memoryMusicToggle");
  const isOn=button?.getAttribute("aria-pressed")==="true";
- if(!isOn)pauseMusic();
+
  syncMusicToggle(!isOn);
 }
 

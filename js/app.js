@@ -99,8 +99,7 @@ function replayNameReveal(){
 }
 
 
-/* Spotify playlist URL used by the persistent background player. */
-const SPOTIFY_PLAYLIST_URL="https://open.spotify.com/playlist/5HNN0651C5N5zFp7qcI3vM";
+/* Persistent Spotify embed URL. */
 const SPOTIFY_EMBED_URL="https://open.spotify.com/embed/playlist/5HNN0651C5N5zFp7qcI3vM?utm_source=generator";
 
 /* PASSWORD */

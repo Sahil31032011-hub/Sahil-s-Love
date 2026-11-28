@@ -167,6 +167,18 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 @keyframes finalePop{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
 @media(max-width:520px){.countdown-clock{gap:6px}.countdown-clock div{padding:13px 4px}.playlist-controls .main-btn{padding:11px 13px}.timeline-item{margin-left:33px}}
 
+
+/* COUNTDOWN-LOCKED SPECIAL MESSAGE */
+.special-message-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,3,15,.88);backdrop-filter:blur(16px)}
+.special-message-overlay.open{display:flex;animation:fadeIn .8s ease both}
+.special-message-card{width:min(100%,560px);padding:clamp(25px,6vw,44px);border:1px solid rgba(255,170,220,.55);border-radius:26px;background:linear-gradient(145deg,rgba(57,24,66,.97),rgba(22,12,39,.98));box-shadow:0 0 70px rgba(232,83,177,.3);text-align:center;animation:letterAppear .9s ease both}
+.special-message-card .special-icon{font-size:55px;display:block;margin-bottom:16px;animation:heartbeat 1.5s infinite}
+.special-message-card h2{font-size:clamp(27px,6vw,42px);margin-bottom:17px;color:#ffadd5}
+.special-message-card p{white-space:pre-wrap;line-height:1.9;color:#ffe4f2;font-size:17px}
+.special-message-card .main-btn{margin-top:25px}
+#countdownDone{margin:16px auto;padding:16px;border:1px solid rgba(255,160,220,.35);border-radius:16px;background:rgba(255,255,255,.07)}
+@media(prefers-reduced-motion:reduce){.special-message-overlay.open,.special-message-card .special-icon{animation:none}}
+
 </style>
 </head>
 <body>
@@ -242,7 +254,8 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
  <div class="heart">⏳</div><h2 class="section-title">Counting Down to a Special Day</h2>
  <p id="countdownLabel">A little moment to look forward to.</p>
  <div id="countdownClock" class="countdown-clock"><div><strong id="countDays">--</strong><span>Days</span></div><div><strong id="countHours">--</strong><span>Hours</span></div><div><strong id="countMinutes">--</strong><span>Minutes</span></div><div><strong id="countSeconds">--</strong><span>Seconds</span></div></div>
- <p id="countdownDone" class="countdown-done" hidden>Today is the special day! ✨</p>
+ <p id="countdownDone" class="countdown-done" hidden>Today is the special day! Your special message is ready. 💌</p>
+ <button id="openSpecialMessageButton" class="main-btn" onclick="showSpecialMessage(true)" hidden>OPEN YOUR SPECIAL MESSAGE 💌</button>
  <div class="controls"><button class="main-btn" onclick="showScreen('jarScreen')">OPEN THE MESSAGE JAR 🫙</button></div>
  </div></section>
 
@@ -258,6 +271,16 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 <div style="margin-top:45px"><div class="final-credit">BUILD BY SAHIL</div><p style="margin-top:15px">Made with care ✨</p></div>
 <button class="main-btn" style="margin-top:35px" onclick="restart()">REPLAY EXPERIENCE</button>
 </section>
+
+
+<div id="specialMessageOverlay" class="special-message-overlay" role="dialog" aria-modal="true" aria-labelledby="specialMessageTitle">
+ <div class="special-message-card">
+  <span class="special-icon">💌</span>
+  <h2 id="specialMessageTitle">Your special moment is here</h2>
+  <p id="specialMessageText"></p>
+  <button class="main-btn" onclick="closeSpecialMessage()">CLOSE ✨</button>
+ </div>
+</div>
 
 <div id="viewer"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><button class="main-btn" onclick="closeViewer()">CLOSE ✕</button></div>
 
@@ -280,7 +303,8 @@ Keep smiling and enjoy this little surprise.
 
 With best wishes,
 Sahil 💗`,
- FINAL_MESSAGE:"Thank you for being a special part of this little surprise. Keep smiling! 💗"
+ FINAL_MESSAGE:"Thank you for being a special part of this little surprise. Keep smiling! 💗",
+ SPECIAL_MESSAGE:"The wait is over! This little message was saved just for this moment. May your day be full of happiness, laughter and lovely memories. Keep smiling! 💗"
 };
 
 /* ADD YOUR OWN PHOTO PATHS AND CAPTIONS */
@@ -341,6 +365,7 @@ function showScreen(id){
  document.getElementById(id).classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="letterScreen")startTypewriter();
+ if(id==="countdownScreen" && specialMessageUnlocked && !specialMessageShown)showSpecialMessage(true);
  if(id!=="videoScreen")document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
  if(id!=="photoScreen")stopSlideshow();
 }
@@ -469,15 +494,34 @@ function buildTimeline(){
 }
 buildTimeline();
 
-/* COUNTDOWN: edit COUNTDOWN_TARGET above to choose the date. */
+/* COUNTDOWN: the special message unlocks only when the target time arrives. */
 document.getElementById("countdownLabel").textContent=COUNTDOWN_LABEL;
+document.getElementById("specialMessageText").textContent=SETTINGS.SPECIAL_MESSAGE;
+let specialMessageUnlocked=false;
+let specialMessageShown=false;
+function showSpecialMessage(forceOpen=false){
+ if(!specialMessageUnlocked)return;
+ document.getElementById("specialMessageOverlay").classList.add("open");
+ specialMessageShown=true;
+}
+function closeSpecialMessage(){
+ document.getElementById("specialMessageOverlay").classList.remove("open");
+}
+function unlockSpecialMessage(){
+ if(specialMessageUnlocked)return;
+ specialMessageUnlocked=true;
+ document.getElementById("countdownDone").hidden=false;
+ document.getElementById("openSpecialMessageButton").hidden=false;
+ if(document.getElementById("countdownScreen").classList.contains("active"))showSpecialMessage(true);
+}
 function updateCountdown(){
  const target=new Date(COUNTDOWN_TARGET).getTime();
  const remaining=target-Date.now();
  if(!Number.isFinite(target)){document.getElementById("countdownLabel").textContent="Please set a valid COUNTDOWN_TARGET in the code.";return}
  if(remaining<=0){
   ["countDays","countHours","countMinutes","countSeconds"].forEach(id=>document.getElementById(id).textContent="00");
-  document.getElementById("countdownDone").hidden=false;return;
+  unlockSpecialMessage();
+  return;
  }
  const units={countDays:Math.floor(remaining/86400000),countHours:Math.floor(remaining/3600000)%24,countMinutes:Math.floor(remaining/60000)%60,countSeconds:Math.floor(remaining/1000)%60};
  Object.entries(units).forEach(([id,value])=>document.getElementById(id).textContent=String(value).padStart(2,"0"));

@@ -44,10 +44,20 @@ input{padding:15px;border-radius:30px;border:1px solid #d879c5;outline:none;back
 .caption{margin-top:12px;color:#ffc3e1}
 .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
 #musicStatus{font-size:13px;margin-top:12px;color:#d5b7e9}
-#viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:100;align-items:center;justify-content:center;flex-direction:column;padding:20px}
-#viewer img{max-width:95%;max-height:80vh;border-radius:15px;box-shadow:0 0 35px #c34ca9}
-#viewerCaption{color:#ffc3e1;margin-top:15px}
-#viewer button{margin-top:20px}
+#viewer{display:none;position:fixed;inset:0;background:rgba(9,5,18,.97);z-index:100;align-items:center;justify-content:center;padding:58px 58px 48px;backdrop-filter:blur(12px);touch-action:pan-y}
+#viewer.open{display:flex;animation:fadeIn .25s ease both}
+.viewer-paper{width:min(760px,100%);max-height:100%;overflow:auto;padding:clamp(12px,3vw,24px);background:#fff8e9;color:#45342e;box-shadow:0 20px 70px rgba(0,0,0,.5);transform:rotate(-.5deg)}
+#viewerImage{display:block;width:100%;max-height:62vh;object-fit:contain;background:#17111b;border-radius:2px}
+#viewerCaption{margin-top:16px;color:#503b35;font:clamp(19px,3vw,27px) Georgia,serif}
+#viewerDate{margin-top:7px;color:#92766b;font:italic 14px Georgia,serif}
+#viewerNote{margin-top:13px;padding-top:12px;border-top:1px dashed #c8aa94;color:#665047;font:italic 17px/1.65 "Segoe Print","Bradley Hand",cursive;white-space:pre-wrap}
+.viewer-close,.viewer-nav{position:fixed;z-index:2;border:1px solid rgba(255,220,240,.35);background:rgba(30,17,40,.78);color:#fff;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.viewer-close{top:16px;right:18px;width:44px;height:44px;font-size:22px}
+.viewer-nav{top:50%;width:46px;height:58px;font-size:42px;line-height:1;transform:translateY(-50%)}
+.viewer-prev{left:10px}.viewer-next{right:10px}
+.viewer-hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#d9c5df;font-size:12px}
+@media(max-width:600px){#viewer{padding:55px 12px 42px}.viewer-paper{padding:10px}.viewer-nav{width:36px;height:48px;font-size:32px;background:rgba(30,17,40,.58)}.viewer-prev{left:5px}.viewer-next{right:5px}#viewerImage{max-height:52vh}}
+@media(prefers-reduced-motion:reduce){#viewer.open{animation:none}}
 .final-credit{font-size:clamp(25px,6vw,55px);color:#ff9bce;animation:credit 3s infinite alternate}
 @keyframes credit{from{text-shadow:0 0 10px #e65ca9}to{text-shadow:0 0 40px #a855f7,0 0 70px #e65ca9}}
 @media(max-width:600px){.love-letter{padding:20px}.gallery{grid-template-columns:1fr}.main-btn{font-size:14px}}
@@ -173,7 +183,7 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 /* CLOTHESLINE MEMORY WALL */
 .memory-wall{width:100vw;max-width:none;margin:30px 0 24px;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;gap:24px;overflow:hidden;padding:14px 0 24px;background:radial-gradient(ellipse at 50% 0,rgba(255,191,218,.12),transparent 65%)}
 .rassi-track{position:relative;width:100%;overflow:hidden;padding:28px 0 10px}
-.rassi-rope{position:absolute;left:0;top:0;width:100%;height:76px;overflow:visible;pointer-events:none;z-index:1}.rassi-track{touch-action:pan-y}.rassi-rope path{transition:stroke .2s ease}
+.rassi-rope{position:absolute;left:0;top:0;width:100%;height:76px;overflow:visible;pointer-events:none;z-index:1}.rassi-track{touch-action:pan-y;user-select:none;-webkit-user-select:none}.rassi-rope path{transition:stroke .2s ease}
 .rassi-rope path{fill:none;stroke:#c99a72;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .rassi-row{display:flex;align-items:flex-start;gap:2.5rem;width:max-content;padding:0 1.25rem;will-change:transform}
 .rassi-row.move-left{animation:slideLeft 48s linear infinite}
@@ -368,7 +378,13 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
  </div>
 </section>
 
-<div id="viewer"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><button class="main-btn" onclick="closeViewer()">CLOSE ✕</button></div>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Memory photo viewer">
+ <button type="button" id="viewerClose" class="viewer-close" onclick="closeViewer()" aria-label="Close photo viewer">✕</button>
+ <button type="button" id="viewerPrev" class="viewer-nav viewer-prev" onclick="stepViewer(-1)" aria-label="Previous photo">‹</button>
+ <div class="viewer-paper"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><div id="viewerDate"></div><div id="viewerNote"></div></div>
+ <button type="button" id="viewerNext" class="viewer-nav viewer-next" onclick="stepViewer(1)" aria-label="Next photo">›</button>
+ <p class="viewer-hint">Swipe to browse memories</p>
+</div>
 
 <script>
 /* CUSTOMIZE THESE SETTINGS */
@@ -535,16 +551,51 @@ PHOTOS.forEach(photo=>{
  card.append(img,caption);photoGallery.appendChild(card);
 });
 
-/* IMAGE VIEWER */
+/* FULL-SCREEN MEMORY VIEWER */
+let viewerIndex=0,viewerTouchStartX=0,viewerTouchStartY=0;
+function renderViewerPhoto(){
+ const photo=PHOTOS[viewerIndex];if(!photo)return;
+ document.getElementById("viewerImage").src=photo.src;
+ document.getElementById("viewerImage").alt=photo.caption||"Memory";
+ document.getElementById("viewerCaption").textContent=photo.caption||"A memory to keep";
+ document.getElementById("viewerDate").textContent=photo.date||"A date to remember";
+ document.getElementById("viewerNote").textContent=photo.note||photo.handwrittenNote||"Some moments deserve a little place in our hearts.";
+ document.getElementById("viewer").setAttribute("aria-label","Memory "+(viewerIndex+1)+" of "+PHOTOS.length);
+}
 function openViewer(src,caption=""){
- document.getElementById("viewerImage").src=src;
- document.getElementById("viewerCaption").textContent=caption;
- document.getElementById("viewer").style.display="flex";
+ const found=PHOTOS.findIndex(photo=>photo.src===src);
+ viewerIndex=found>=0?found:0;
+ if(found<0&&caption)PHOTOS[viewerIndex]={...PHOTOS[viewerIndex],caption};
+ renderViewerPhoto();
+ const viewer=document.getElementById("viewer");viewer.classList.add("open");viewer.style.display="flex";
+ document.body.style.overflow="hidden";
+ document.getElementById("viewerClose").focus({preventScroll:true});
+}
+function stepViewer(direction){
+ if(!PHOTOS.length)return;
+ viewerIndex=(viewerIndex+direction+PHOTOS.length)%PHOTOS.length;
+ renderViewerPhoto();
 }
 function closeViewer(){
- document.getElementById("viewer").style.display="none";
+ const viewer=document.getElementById("viewer");viewer.classList.remove("open");viewer.style.display="none";
  document.getElementById("viewerImage").src="";
+ document.body.style.overflow="";
 }
+document.addEventListener("keydown",event=>{
+ const viewer=document.getElementById("viewer");
+ if(!viewer||!viewer.classList.contains("open"))return;
+ if(event.key==="Escape")closeViewer();
+ if(event.key==="ArrowRight")stepViewer(1);
+ if(event.key==="ArrowLeft")stepViewer(-1);
+});
+const memoryViewer=document.getElementById("viewer");
+memoryViewer.addEventListener("touchstart",event=>{
+ const touch=event.changedTouches[0];viewerTouchStartX=touch.clientX;viewerTouchStartY=touch.clientY;
+},{passive:true});
+memoryViewer.addEventListener("touchend",event=>{
+ const touch=event.changedTouches[0],dx=touch.clientX-viewerTouchStartX,dy=touch.clientY-viewerTouchStartY;
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25)stepViewer(dx<0?1:-1);
+},{passive:true});
 
 /* BUILD VIDEO GALLERY */
 const videoGallery=document.getElementById("videoGallery");
@@ -647,37 +698,60 @@ function buildMemoryWall(){
   const rope=document.createElementNS("http://www.w3.org/2000/svg","svg");
   rope.setAttribute("class","rassi-rope");rope.setAttribute("viewBox","0 0 1000 44");rope.setAttribute("preserveAspectRatio","none");rope.setAttribute("aria-hidden","true");
   const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M0,5 Q500,43 1000,5");rope.setAttribute("viewBox","0 0 1000 120");rope.setAttribute("preserveAspectRatio","none");rope.style.height="76px";rope.appendChild(path);track.appendChild(rope);
-  /* Pointer-driven spring: hover close to the rope or drag anywhere on its track. */
+  /* Multi-segment Verlet rope: pinned ends, distance constraints and pointer impulses. */
   const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(!reducedMotion){
-   let currentX=500,currentY=43,targetX=500,targetY=43,dragging=false,frame=0;
-   const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
-   const animateRope=()=>{
-    frame=0;
-    currentX+=(targetX-currentX)*.16;
-    currentY+=(targetY-currentY)*.16;
-    path.setAttribute("d","M0,5 Q"+currentX.toFixed(1)+","+currentY.toFixed(1)+" 1000,5");
-    if(Math.abs(targetX-currentX)>.35||Math.abs(targetY-currentY)>.35){frame=requestAnimationFrame(animateRope)}
-   };
-   const moveRope=(event)=>{
-    const rect=track.getBoundingClientRect();
-    const localX=clamp((event.clientX-rect.left)/Math.max(rect.width,1),0,1);
-    const localY=event.clientY-rect.top;
-    if(dragging||localY<105){
-     targetX=localX*1000;
-     targetY=clamp(43+(localY-22)*.72,12,108);
-     if(!frame)frame=requestAnimationFrame(animateRope);
-    }else{
-     targetX=500;targetY=43;
-     if(!frame)frame=requestAnimationFrame(animateRope);
+   const segmentCount=24,points=[],previous=[],rest=1000/segmentCount;
+   for(let n=0;n<=segmentCount;n++){const px=n*rest,py=5+38*Math.sin(Math.PI*n/segmentCount);points.push({x:px,y:py});previous.push({x:px,y:py})}
+   let pointer=null,dragging=false,lastPointer=null,frame=0,lastTime=0,quietFrames=0;
+   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+   const solve=()=>{
+    points[0].x=0;points[0].y=5;points[segmentCount].x=1000;points[segmentCount].y=5;
+    for(let pass=0;pass<7;pass++){
+     for(let n=0;n<segmentCount;n++){
+      const a=points[n],b=points[n+1],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1,diff=(dist-rest)/dist;
+      if(n===0){b.x-=dx*diff;b.y-=dy*diff}
+      else if(n+1===segmentCount){a.x+=dx*diff;a.y+=dy*diff}
+      else{const ox=dx*diff*.5,oy=dy*diff*.5;a.x+=ox;a.y+=oy;b.x-=ox;b.y-=oy}
+     }
+     points[0].x=0;points[0].y=5;points[segmentCount].x=1000;points[segmentCount].y=5;
     }
    };
-   track.addEventListener("pointermove",moveRope,{passive:true});
-   track.addEventListener("pointerdown",event=>{dragging=true;moveRope(event);});
-   const releaseRope=()=>{dragging=false;targetX=500;targetY=43;if(!frame)frame=requestAnimationFrame(animateRope)};
-   track.addEventListener("pointerup",releaseRope);
-   track.addEventListener("pointercancel",releaseRope);
-   track.addEventListener("pointerleave",releaseRope);
+   const draw=()=>{
+    let d="M"+points[0].x.toFixed(1)+","+points[0].y.toFixed(1);
+    for(let n=1;n<segmentCount;n++){const midX=(points[n].x+points[n+1].x)/2,midY=(points[n].y+points[n+1].y)/2;d+=" Q"+points[n].x.toFixed(1)+","+points[n].y.toFixed(1)+" "+midX.toFixed(1)+","+midY.toFixed(1)}
+    d+=" Q"+points[segmentCount].x.toFixed(1)+","+points[segmentCount].y.toFixed(1)+" 1000,5";path.setAttribute("d",d);
+   };
+   const animate=(time)=>{
+    frame=0;const dt=lastTime?Math.min(2,(time-lastTime)/16.67):1;lastTime=time;let energy=0;
+    for(let n=1;n<segmentCount;n++){
+     const p=points[n],old=previous[n],vx=(p.x-old.x)*.985,vy=(p.y-old.y)*.985;
+     previous[n].x=p.x;previous[n].y=p.y;p.x+=vx*dt;p.y+=vy*dt+(.13*dt*dt);
+     if(pointer){const dx=p.x-pointer.x,dy=p.y-pointer.y,dist=Math.hypot(dx,dy);if(dist<155){const influence=(1-dist/155)*pointer.strength;p.y+=(pointer.drag?pointer.y-p.y:1)*influence*.20;p.x+=(pointer.drag?pointer.x-p.x:0)*influence*.10}}
+     p.y=clamp(p.y,3,116);energy+=Math.abs(vx)+Math.abs(vy);
+    }
+    solve();draw();
+    if(pointer||energy>.45||quietFrames<30){quietFrames=pointer?0:quietFrames+1;frame=requestAnimationFrame(animate)}else{lastTime=0}
+   };
+   const wake=()=>{quietFrames=0;if(!frame)frame=requestAnimationFrame(animate)};
+   const locate=event=>{const rect=track.getBoundingClientRect();return{x:clamp((event.clientX-rect.left)/Math.max(rect.width,1)*1000,0,1000),y:clamp((event.clientY-rect.top),0,116)}};
+   track.addEventListener("pointermove",event=>{
+    const pos=locate(event);
+    if(dragging){pointer={...pos,drag:true,strength:1};if(lastPointer){const idx=Math.round(pos.x/1000*segmentCount);for(let n=Math.max(1,idx-3);n<=Math.min(segmentCount-1,idx+3);n++){previous[n].y-=clamp((pos.x-lastPointer.x)*.12,-8,8)}}}
+    else if(pos.y<105)pointer={...pos,drag:false,strength:.9};
+    else pointer=null;
+    lastPointer=pos;wake();
+   },{passive:true});
+   track.addEventListener("pointerdown",event=>{
+    if(event.target.closest(".hanging-photo"))return;
+    dragging=true;const pos=locate(event);pointer={...pos,drag:true,strength:1};lastPointer=pos;
+    if(event.pointerType==="mouse")track.setPointerCapture(event.pointerId);wake();
+   });
+   const release=event=>{
+    if(dragging&&lastPointer){const pos=event&&Number.isFinite(event.clientX)?locate(event):lastPointer;const idx=Math.round(pos.x/1000*segmentCount);for(let n=Math.max(1,idx-4);n<=Math.min(segmentCount-1,idx+4);n++){previous[n].y-=clamp((pos.x-lastPointer.x)*.18,-12,12)}}
+    dragging=false;lastPointer=null;pointer=null;wake();
+   };
+   track.addEventListener("pointerup",release);track.addEventListener("pointercancel",release);track.addEventListener("pointerleave",()=>{if(!dragging){pointer=null;wake()}});
   }
   const row=document.createElement("div");row.className="rassi-row "+(direction==="left"?"move-left":"move-right");
   const addCard=(photo,index,copy)=>{

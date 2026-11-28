@@ -179,6 +179,24 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 #countdownDone{margin:16px auto;padding:16px;border:1px solid rgba(255,160,220,.35);border-radius:16px;background:rgba(255,255,255,.07)}
 @media(prefers-reduced-motion:reduce){.special-message-overlay.open,.special-message-card .special-icon{animation:none}}
 
+
+/* ANIMATED NAME REVEAL PAGE */
+#nameRevealScreen{background:radial-gradient(circle at 50% 45%,rgba(178,62,145,.3),transparent 48%),linear-gradient(145deg,#090613,#1b0b2b 55%,#10091c)}
+.name-reveal-wrap{position:relative;z-index:2;width:min(100%,850px);padding:24px}
+.name-kicker{color:#f6c7e3;letter-spacing:4px;text-transform:uppercase;font:600 12px Arial,sans-serif;margin-bottom:24px}
+.name-stage{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,36px);flex-wrap:wrap;margin:30px auto}
+.reveal-name{font-size:clamp(36px,8vw,82px);font-weight:bold;line-height:1.1;background:linear-gradient(100deg,#fff0fa,#ff8bc5,#c9a5ff,#fff0fa);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px rgba(255,117,181,.35));animation:nameShine 4s linear infinite,nameRise 1.2s cubic-bezier(.2,.8,.2,1) both}
+.reveal-name:last-child{animation-delay:.25s}
+@keyframes nameShine{to{background-position:250% center}}
+@keyframes nameRise{from{opacity:0;transform:translateY(45px) scale(.8);filter:blur(12px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0) drop-shadow(0 0 20px rgba(255,117,181,.35))}}
+.name-heart{font-size:clamp(38px,7vw,68px);filter:drop-shadow(0 0 18px #ff69b4);animation:heartbeat 1.2s infinite,heartFloat 3s ease-in-out infinite}
+.name-subtitle{max-width:620px;margin:12px auto 0;color:#f5d9eb;font-size:clamp(16px,3vw,21px);line-height:1.9;animation:softAppear 1.4s .5s both}
+.name-replay{margin-top:30px}
+.name-orbit{position:absolute;width:min(85vw,620px);aspect-ratio:1;border:1px solid rgba(255,174,220,.13);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;animation:slowOrbit 35s linear infinite}
+.name-orbit:before,.name-orbit:after{content:"✦";position:absolute;color:#ffd7ed;text-shadow:0 0 15px #ff78bc;font-size:20px}
+.name-orbit:before{top:10%;left:18%}.name-orbit:after{right:12%;bottom:18%}
+@media(prefers-reduced-motion:reduce){.reveal-name,.name-heart,.name-orbit{animation:none}}
+
 </style>
 </head>
 <body>
@@ -269,6 +287,7 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 
 <section id="finalScreen" class="screen"><div id="finaleBurst" class="finale-burst" aria-hidden="true"></div><div class="heart">💖</div><h1 class="glow">The End?</h1><p id="finalMessage"></p>
 <div style="margin-top:45px"><div class="final-credit">BUILD BY SAHIL</div><p style="margin-top:15px">Made with care ✨</p></div>
+<button class="main-btn" style="margin-top:20px" onclick="showNameReveal()">SHOW OUR NAMES ✨</button>
 <button class="main-btn" style="margin-top:35px" onclick="restart()">REPLAY EXPERIENCE</button>
 </section>
 
@@ -281,6 +300,23 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
   <button class="main-btn" onclick="closeSpecialMessage()">CLOSE ✨</button>
  </div>
 </div>
+
+
+<section id="nameRevealScreen" class="screen">
+ <div class="name-orbit" aria-hidden="true"></div>
+ <div class="name-reveal-wrap">
+  <p class="name-kicker">A little moment to remember</p>
+  <h2 class="section-title">Two names, one special page</h2>
+  <div class="name-stage">
+   <div id="yourNameDisplay" class="reveal-name">YOUR NAME</div>
+   <div class="name-heart" aria-label="heart">💗</div>
+   <div id="herNameDisplay" class="reveal-name">HER NAME</div>
+  </div>
+  <p id="nameRevealMessage" class="name-subtitle">A page made to celebrate a special moment.</p>
+  <button class="main-btn name-replay" onclick="replayNameReveal()">REPLAY ANIMATION ✨</button>
+  <div class="controls"><button class="main-btn" onclick="showScreen('lockScreen')">BACK TO START</button></div>
+ </div>
+</section>
 
 <div id="viewer"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><button class="main-btn" onclick="closeViewer()">CLOSE ✕</button></div>
 
@@ -304,6 +340,9 @@ Keep smiling and enjoy this little surprise.
 With best wishes,
 Sahil 💗`,
  FINAL_MESSAGE:"Thank you for being a special part of this little surprise. Keep smiling! 💗",
+ YOUR_NAME:"YOUR NAME", // Replace with your name
+ HER_NAME:"HER NAME", // Replace with her name
+ NAME_REVEAL_MESSAGE:"A little page made to celebrate a special moment. 💗",
  SPECIAL_MESSAGE:"The wait is over! This little message was saved just for this moment. May your day be full of happiness, laughter and lovely memories. Keep smiling! 💗"
 };
 
@@ -345,6 +384,23 @@ music.src=MUSIC_FILE;
 document.getElementById("openingTitle").textContent="For "+SETTINGS.NAME;
 document.getElementById("openingText").textContent=SETTINGS.OPENING_MESSAGE;
 document.getElementById("finalMessage").textContent=SETTINGS.FINAL_MESSAGE;
+document.getElementById("yourNameDisplay").textContent=SETTINGS.YOUR_NAME;
+document.getElementById("herNameDisplay").textContent=SETTINGS.HER_NAME;
+document.getElementById("nameRevealMessage").textContent=SETTINGS.NAME_REVEAL_MESSAGE;
+
+function showNameReveal(){
+ showScreen("nameRevealScreen");
+ replayNameReveal();
+}
+function replayNameReveal(){
+ const stage=document.querySelector(".name-stage");
+ stage.querySelectorAll(".reveal-name,.name-heart").forEach(el=>{
+  el.style.animation="none";
+  void el.offsetWidth;
+  el.style.animation="";
+ });
+}
+
 
 /* PASSWORD */
 function unlock(){

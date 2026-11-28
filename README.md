@@ -2,6 +2,26 @@
 
 A personal, interactive surprise website built with HTML, CSS and JavaScript. It brings together a countdown, a letter, photos, videos, music and animated reveal screens in one browser experience. An optional Python backend starter is included for a server-controlled countdown.
 
+## Project structure
+
+```text
+Sahil-s-Love/
+├── index.html              # Page structure and screen content
+├── css/
+│   └── styles.css          # All visual styles and responsive layouts
+├── js/
+│   └── app.js              # Settings, content arrays and interactions
+├── photos/                 # Add your own photo files here
+├── videos/                 # Add your own video files here
+├── music/                  # Add your own music files here
+└── backend/
+    ├── app.py              # Optional Flask countdown API
+    ├── requirements.txt
+    └── README.md
+```
+
+Keep the CSS and JavaScript paths in `index.html` unchanged unless you also move the files and update those references.
+
 ## Features
 
 - Password-entry screen
@@ -25,17 +45,14 @@ The current browser countdown in `index.html` uses the visitor's device clock. T
 
 ## Personalize the website
 
-Open `index.html` and find the `SETTINGS` object. Change the placeholder values, including:
+Open `js/app.js` and find the `SETTINGS` object. Change the placeholder values, including `PASSWORD`, `NAME`, `YOUR_NAME`, `HER_NAME`, `OPENING_MESSAGE`, `LETTER`, `FINAL_MESSAGE`, `NAME_REVEAL_MESSAGE` and `SPECIAL_MESSAGE`.
 
-- `PASSWORD`
-- `YOUR_NAME` and `HER_NAME`
-- `OPENING_MESSAGE`
-- `LETTER`
-- `FINAL_MESSAGE`
-- `SPECIAL_MESSAGE`
-- `COUNTDOWN_TARGET` and `COUNTDOWN_LABEL`
+The countdown settings are separate constants in `js/app.js`, not properties of `SETTINGS`:
 
-Use a date and time in the format `YYYY-MM-DDTHH:MM:SS` for the browser's `COUNTDOWN_TARGET`. The browser version is evaluated using the visitor's local device time.
+- `COUNTDOWN_TARGET` — use an ISO-8601 date/time with a timezone offset, such as `2027-01-01T00:00:00+05:30` for India.
+- `COUNTDOWN_LABEL` — the text shown above the countdown.
+
+The browser version is evaluated using the visitor's local device time.
 
 ## Add your own photos, videos and music
 
@@ -61,12 +78,15 @@ Keep filenames and paths exactly aligned, including uppercase and lowercase lett
 
 The opening screen now links to seven additional experiences:
 
-- **Interactive memory wall:** creates clickable photo cards from the `PHOTOS` array.
+- **Interactive memory wall:** creates two hanging photo tracks with fairy lights, rope movement, clickable Polaroids and a 3D story flip. It uses the `PHOTOS` array.
 - **Multiple secret letters:** edit the `SECRET_LETTERS` array in `index.html`.
 - **Interactive star map:** select stars to reveal messages from `STAR_MESSAGES`.
 - **Memory quiz:** edit the questions and answers in `MEMORY_QUIZ`.
 - **Cinematic slideshow:** plays the photos in `PHOTOS` with play, pause, previous, next and optional music controls.
 - **Multiple countdowns:** edit the `COUNTDOWN_EVENTS` array. Each event uses its own date.
+- **Pin a New Memory:** accepts an image, caption, date, story, location and author, then saves it in the current browser's IndexedDB storage.
+- **3D Polaroid viewer:** flip a photo card to read its story, location and author; use the navigation arrows or mobile swipe to browse.
+- **Fairy lights and wind:** warm bulbs twinkle along the memory ropes, with occasional gentle wind movement.
 - **Mystery gift:** remains locked until the main `COUNTDOWN_TARGET` is reached.
 
 ### Countdown lock and testing

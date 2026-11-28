@@ -232,12 +232,23 @@ VIDEOS.forEach(video=>{
  card.append(player,caption);videoGallery.appendChild(card);
 });
 
-/* MUSIC */
-async function playMusic(){
- try{await music.play();document.getElementById("musicStatus").textContent="♪ Music is playing";}
- catch(e){document.getElementById("musicStatus").textContent="Press PLAY MUSIC to start the music.";}
+/* MUSIC — controlled from the Memory Wall toggle */
+function syncMusicToggle(){
+ const button=document.getElementById("memoryMusicToggle");
+ if(!button)return;
+ const playing=!music.paused;
+ button.textContent=playing?"♫ Music: ON":"♫ Music: OFF";
+ button.setAttribute("aria-pressed",String(playing));
 }
-function pauseMusic(){music.pause();document.getElementById("musicStatus").textContent="Music paused."}
+async function playMusic(){
+ try{await music.play();}
+ catch(error){console.warn("Music could not start. Check that music/lovemusic.mp3 exists.",error);}
+ syncMusicToggle();
+}
+function pauseMusic(){music.pause();syncMusicToggle()}
+function toggleMusic(){if(music.paused)playMusic();else pauseMusic()}
+music.addEventListener("play",syncMusicToggle);
+music.addEventListener("pause",syncMusicToggle);
 
 /* SLIDESHOW */
 let slideshowTimer=null,slideshowIndex=0;
@@ -566,28 +577,14 @@ updateCountdown();
 updateGiftLock();
 setInterval(()=>{updateCountdown();updateGiftLock();updateEventCountdowns()},1000);
 
-/* MINI PLAYLIST CONTROLS; existing MUSIC_FILE remains the default track. */
+/* Load the selected music file and advance through any configured playlist. */
 let currentTrackIndex=0;
-const progressControl=document.getElementById("musicProgress");
-function formatTime(seconds){if(!Number.isFinite(seconds))return "0:00";const m=Math.floor(seconds/60),sec=Math.floor(seconds%60);return m+":"+String(sec).padStart(2,"0")}
 function loadTrack(index,autoplay=false){
  if(!Array.isArray(MUSIC_PLAYLIST)||!MUSIC_PLAYLIST.length)return;
  currentTrackIndex=(index+MUSIC_PLAYLIST.length)%MUSIC_PLAYLIST.length;
- const track=MUSIC_PLAYLIST[currentTrackIndex];
- music.src=track.src;
- document.getElementById("trackTitle").textContent=track.title||"Untitled track";
- document.getElementById("trackCount").textContent="Track "+(currentTrackIndex+1)+" of "+MUSIC_PLAYLIST.length;
- progressControl.value=0;document.getElementById("musicCurrent").textContent="0:00";document.getElementById("musicDuration").textContent="0:00";
+ music.src=MUSIC_PLAYLIST[currentTrackIndex].src;
  if(autoplay)playMusic();
 }
-function nextTrack(){loadTrack(currentTrackIndex+1,true)}
-function previousTrack(){if(music.currentTime>3){music.currentTime=0;return}loadTrack(currentTrackIndex-1,true)}
-music.addEventListener("loadedmetadata",()=>{document.getElementById("musicDuration").textContent=formatTime(music.duration)});
-music.addEventListener("timeupdate",()=>{
- document.getElementById("musicCurrent").textContent=formatTime(music.currentTime);
- if(Number.isFinite(music.duration)&&music.duration>0)progressControl.value=(music.currentTime/music.duration)*100;
-});
-progressControl.addEventListener("input",()=>{if(Number.isFinite(music.duration)&&music.duration>0)music.currentTime=(Number(progressControl.value)/100)*music.duration});
 music.addEventListener("ended",()=>{if(MUSIC_PLAYLIST.length>1)loadTrack(currentTrackIndex+1,true)});
 loadTrack(0,false);
 
@@ -621,9 +618,6 @@ function restart(){
 }
 
 /* EXTRA INTERACTION + ANIMATION */
-const musicBars=document.getElementById("musicBars");
-music.addEventListener("play",()=>musicBars.classList.add("playing"));
-music.addEventListener("pause",()=>musicBars.classList.remove("playing"));
 document.addEventListener("click",event=>{
  const target=event.target.closest("button,.photo-card img");
  if(!target || event.target.closest("#viewer"))return;

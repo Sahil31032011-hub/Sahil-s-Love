@@ -170,7 +170,29 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 
 /* ULTIMATE EXPERIENCE FEATURE STYLES */
 .feature-launcher{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:18px auto 0}.feature-launcher .secret-trigger{margin:0;font-size:12px}
-.memory-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:26px auto}.memory-wall-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,160,220,.25);border-radius:17px;padding:10px;cursor:pointer;text-align:left;color:#fff}.memory-wall-card img{width:100%;height:190px;object-fit:cover;border-radius:11px}.memory-wall-card strong,.memory-wall-card small{display:block;padding:7px 3px 0;color:#ffd2e8}
+/* CLOTHESLINE MEMORY WALL */
+.memory-wall{width:100vw;max-width:none;margin:30px 0 24px;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;gap:24px;overflow:hidden;padding:14px 0 24px;background:radial-gradient(ellipse at 50% 0,rgba(255,191,218,.12),transparent 65%)}
+.rassi-track{position:relative;width:100%;overflow:hidden;padding:28px 0 10px}
+.rassi-rope{position:absolute;left:0;top:0;width:100%;height:44px;overflow:visible;pointer-events:none;z-index:1}
+.rassi-rope path{fill:none;stroke:#c99a72;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.rassi-row{display:flex;align-items:flex-start;gap:2.5rem;width:max-content;padding:0 1.25rem;will-change:transform}
+.rassi-row.move-left{animation:slideLeft 48s linear infinite}
+.rassi-row.move-right{animation:slideRight 54s linear infinite}
+.rassi-track:hover .rassi-row{animation-play-state:paused}
+.hanging-photo{position:relative;flex:0 0 178px;width:178px;padding:17px 10px 13px;background:#fff8e9;color:#392a2a;border:1px solid rgba(105,75,50,.22);border-radius:3px;box-shadow:0 9px 20px rgba(0,0,0,.28);text-align:left;cursor:pointer;transform-origin:top center;animation:breezeSway 4.8s ease-in-out infinite alternate}
+.hanging-photo:nth-child(3n){animation-duration:5.7s;animation-delay:-1.6s}
+.hanging-photo:nth-child(3n+1){animation-delay:-.8s}
+.hanging-photo:before{content:"";position:absolute;top:-27px;left:50%;width:17px;height:34px;transform:translateX(-50%);border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,#8a5b35,#d7ad70 38%,#9b6b42 70%,#71472e);box-shadow:0 2px 4px rgba(0,0,0,.35);z-index:3}
+.hanging-photo:after{content:"";position:absolute;top:-12px;left:50%;width:8px;height:13px;transform:translateX(-50%);border:1px solid #704b34;border-bottom:0;border-radius:6px 6px 0 0;z-index:4}
+.hanging-photo img{display:block;width:100%;height:155px;object-fit:cover;background:#eadfce}
+.hanging-photo strong,.hanging-photo small{display:block;padding:8px 2px 0;color:#503c38}
+.hanging-photo strong{font-family:Georgia,serif;font-size:14px}
+.hanging-photo small{font-size:11px;color:#866b60}
+@keyframes slideLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes slideRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes breezeSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@media(max-width:600px){.memory-wall{gap:16px}.rassi-row{gap:1.5rem}.hanging-photo{flex-basis:145px;width:145px;padding:13px 8px 10px}.hanging-photo img{height:125px}}
+@media(prefers-reduced-motion:reduce){.rassi-row.move-left,.rassi-row.move-right,.hanging-photo{animation:none!important;transform:none!important}}
 .secret-letter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin:28px auto}.secret-letter-card{border:1px solid rgba(255,170,220,.35);border-radius:18px;background:rgba(255,255,255,.07);padding:22px;color:#ffe2f2;cursor:pointer;min-height:145px}.secret-letter-card span{display:block;font-size:38px;margin-bottom:10px}.secret-letter-reading{max-width:650px;margin:18px auto;padding:24px;border:1px solid #d77ab5;border-radius:18px;background:rgba(255,255,255,.08);white-space:pre-wrap;line-height:1.9;text-align:left}
 .interactive-star-map{position:relative;width:min(100%,680px);height:350px;margin:24px auto;border:1px solid rgba(255,180,220,.2);border-radius:24px;background:radial-gradient(ellipse at center,rgba(83,55,130,.5),rgba(7,6,24,.92));overflow:hidden}.interactive-star-map:before{content:"";position:absolute;inset:18% 10%;border:1px solid rgba(255,210,240,.12);border-radius:50%;transform:rotate(-18deg)}.map-star{position:absolute;z-index:2;width:18px;height:18px;border:0;border-radius:50%;background:#fff2fb;box-shadow:0 0 8px 4px #ff9bd0,0 0 24px 8px rgba(167,139,250,.7);cursor:pointer;animation:starPulse 2s infinite alternate}@keyframes starPulse{to{transform:scale(1.5)}}.star-map-message{min-height:48px;margin:14px auto;color:#ffe0f0}
 .quiz-card{max-width:650px;margin:24px auto;padding:24px;border:1px solid rgba(255,160,220,.3);border-radius:20px;background:rgba(255,255,255,.07);text-align:left}.quiz-card h3{font-size:22px;margin:14px 0}.quiz-options{display:grid;gap:10px;margin:18px 0}.quiz-option{padding:13px;border-radius:12px;border:1px solid rgba(255,170,220,.3);background:rgba(255,255,255,.06);color:#fff;text-align:left;cursor:pointer}.quiz-option:disabled{cursor:default;opacity:.85}.quiz-option.selected-correct{border-color:#72dfb1;background:rgba(60,180,130,.18)}.quiz-option.selected-wrong{border-color:#ff8b9d;background:rgba(210,70,100,.18)}
@@ -305,7 +327,7 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
  <div class="controls"><button class="main-btn" onclick="drawJarMessage()">ANOTHER MESSAGE 💗</button><button class="main-btn" onclick="showScreen('finalScreen')">THE GRAND FINALE ✨</button></div>
  </div></section>
 
-<section id="memoryWallScreen" class="screen"><div class="content"><h2 class="section-title">Interactive Memory Wall 📸</h2><p>Tap a memory to view it larger.</p><div id="memoryWall" class="memory-wall"></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
+<section id="memoryWallScreen" class="screen"><div class="content"><h2 class="section-title">Interactive Memory Wall 📸</h2><p>Tap a memory to view it larger.</p><div id="memoryWall" class="memory-wall" aria-label="Hanging memory photos"></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 <section id="secretLettersScreen" class="screen"><div class="content"><h2 class="section-title">Secret Letters 💌</h2><p>Choose an envelope to read its note.</p><div id="secretLetterList" class="secret-letter-list"></div><div id="secretLetterReading" class="secret-letter-reading" hidden></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 <section id="starMapScreen" class="screen"><div class="content"><h2 class="section-title">A Little Map of Stars ✨</h2><p>Select a star to reveal its message.</p><div id="interactiveStarMap" class="interactive-star-map"></div><p id="starMapMessage" class="star-map-message">Choose a glowing star.</p><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
 <section id="memoryQuizScreen" class="screen"><div class="content"><h2 class="section-title">A Little Memory Quiz 🧩</h2><p>Answer the questions and see your score.</p><div class="quiz-card"><p id="quizProgress"></p><h3 id="quizQuestion"></h3><div id="quizOptions" class="quiz-options"></div><p id="quizFeedback" aria-live="polite"></p><button id="quizNext" class="main-btn" onclick="nextQuizQuestion()" hidden>NEXT QUESTION</button><button id="quizRestart" class="main-btn" onclick="startMemoryQuiz()" hidden>TRY AGAIN</button></div><div class="controls"><button class="main-btn" onclick="showScreen('openingScreen')">BACK</button></div></div></section>
@@ -614,7 +636,35 @@ function buildTimeline(){
 buildTimeline();
 
 /* ULTIMATE EXPERIENCE FEATURE LOGIC */
-function buildMemoryWall(){const wall=document.getElementById("memoryWall");if(!wall)return;wall.innerHTML="";PHOTOS.forEach((photo,i)=>{const card=document.createElement("button");card.type="button";card.className="memory-wall-card";const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Memory";img.loading="lazy";const title=document.createElement("strong");title.textContent=photo.caption||("Memory "+(i+1));const date=document.createElement("small");date.textContent=photo.date||("Memory "+(i+1));card.append(img,title,date);card.onclick=()=>openViewer(photo.src,photo.caption||"Memory");wall.append(card)})}
+function buildMemoryWall(){
+ const wall=document.getElementById("memoryWall");
+ if(!wall)return;
+ wall.innerHTML="";
+ if(!Array.isArray(PHOTOS)||!PHOTOS.length){wall.textContent="Add photos to the PHOTOS collection to create your memory clothesline.";return}
+ const makeTrack=(photos,direction)=>{
+  const track=document.createElement("div");track.className="rassi-track";
+  track.setAttribute("aria-label",direction==="left"?"Photos moving left":"Photos moving right");
+  const rope=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  rope.setAttribute("class","rassi-rope");rope.setAttribute("viewBox","0 0 1000 44");rope.setAttribute("preserveAspectRatio","none");rope.setAttribute("aria-hidden","true");
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M0,5 Q500,43 1000,5");rope.appendChild(path);track.appendChild(rope);
+  const row=document.createElement("div");row.className="rassi-row "+(direction==="left"?"move-left":"move-right");
+  const addCard=(photo,index,copy)=>{
+   const card=document.createElement("button");card.type="button";card.className="hanging-photo";card.setAttribute("aria-label","Open memory: "+(photo.caption||("Memory "+(index+1))));
+   if(copy)card.tabIndex=-1;
+   const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Memory";img.loading="lazy";
+   const title=document.createElement("strong");title.textContent=photo.caption||("Memory "+(index+1));
+   const date=document.createElement("small");date.textContent=photo.date||("Memory "+(index+1));
+   card.append(img,title,date);card.addEventListener("click",()=>openViewer(photo.src,photo.caption||"Memory"));
+   row.appendChild(card);
+  };
+  photos.forEach((photo,index)=>addCard(photo,index,false));
+  photos.forEach((photo,index)=>addCard(photo,index,true));
+  track.appendChild(row);return track;
+ };
+ const first=PHOTOS.slice();
+ const second=PHOTOS.slice().reverse();
+ wall.append(makeTrack(first,"left"),makeTrack(second,"right"));
+}
 function buildSecretLetters(){const list=document.getElementById("secretLetterList");if(!list)return;SECRET_LETTERS.forEach((letter,i)=>{const card=document.createElement("button");card.type="button";card.className="secret-letter-card";const icon=document.createElement("span");icon.textContent="💌";const title=document.createElement("strong");title.textContent=letter.title||("Secret letter "+(i+1));const date=document.createElement("small");date.textContent=letter.date||"A note for you";card.append(icon,title,date);card.onclick=()=>{const panel=document.getElementById("secretLetterReading");panel.hidden=false;panel.textContent=(letter.title||"A little note")+"\n\n"+(letter.message||"")};list.append(card)})}
 function buildStarMap(){const map=document.getElementById("interactiveStarMap");const points=[[12,25],[28,58],[42,18],[56,43],[72,22],[85,61],[65,78],[35,82],[18,72],[91,34],[49,65],[77,48]];points.forEach((p,i)=>{const star=document.createElement("button");star.type="button";star.className="map-star";star.style.left=p[0]+"%";star.style.top=p[1]+"%";star.style.animationDelay=(i*.13)+"s";star.setAttribute("aria-label","Reveal star message "+(i+1));star.onclick=()=>document.getElementById("starMapMessage").textContent=STAR_MESSAGES[i%STAR_MESSAGES.length];map.append(star)})}
 let quizIndex=0,quizScore=0,quizAnswered=false;

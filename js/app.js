@@ -99,27 +99,9 @@ function replayNameReveal(){
 }
 
 
-/* Spotify embed frame: accepts a Spotify share URL from SPOTIFY_PLAYLIST_URL. */
-function buildSpotifyFrame(){
- const frame=document.getElementById("spotifyFrame");
- if(!frame)return;
- const raw=(SPOTIFY_PLAYLIST_URL||"").trim();
- if(!raw)return;
- try{
-  const url=new URL(raw);
-  if(url.hostname!=="spotify.com"&&!url.hostname.endsWith(".spotify.com"))throw new Error("Not a Spotify link");
-  const parts=url.pathname.split("/").filter(Boolean),kind=parts[0],id=parts[1];
-  if(!["playlist","album","track","artist","show","episode"].includes(kind)||!id)throw new Error("Unsupported Spotify link");
-  const embed=document.createElement("iframe");
-  embed.title="Spotify music player";
-  embed.src="https://open.spotify.com/embed/"+kind+"/"+encodeURIComponent(id)+"?utm_source=generator";
-  embed.width="100%";embed.height="352";embed.style.border="0";embed.style.borderRadius="16px";
-  embed.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-  embed.loading="lazy";frame.replaceChildren(embed);
- }catch(error){
-  frame.innerHTML="<div class='spotify-placeholder'><h3>Spotify link needs checking</h3><p>Use a Spotify playlist, album, track, artist, show or episode share link.</p></div>";
- }
-}
+/* Spotify playlist URL used by the persistent background player. */
+const SPOTIFY_PLAYLIST_URL="https://open.spotify.com/playlist/5HNN0651C5N5zFp7qcI3vM";
+const SPOTIFY_EMBED_URL="https://open.spotify.com/embed/playlist/5HNN0651C5N5zFp7qcI3vM?utm_source=generator";
 
 /* PASSWORD */
 function unlock(){
@@ -260,31 +242,31 @@ VIDEOS.forEach(video=>{
  card.append(player,caption);videoGallery.appendChild(card);
 });
 
-/* SPOTIFY MUSIC — the Memory Wall toggle mounts/removes the Spotify player.
-   Spotify's cross-origin iframe cannot be controlled with this page's local play/pause code.
-   OFF removes the iframe; ON displays it so the visitor can press Spotify's Play button. */
-const SPOTIFY_EMBED_URL="https://open.spotify.com/embed/playlist/5HNN0651C5N5zFp7qcI3vM?utm_source=generator";
+/* Persistent Spotify player: one iframe is shared across every screen.
+   Browsers/Spotify require a user gesture for playback; autoplay cannot be guaranteed. */
 function syncMusicToggle(isOn){
  const button=document.getElementById("memoryMusicToggle");
- const player=document.getElementById("memorySpotifyPlayer");
- if(!button||!player)return;
- button.textContent=isOn?"♫ Spotify: ON — press Play below":"♫ Spotify: OFF";
- button.setAttribute("aria-pressed",String(isOn));
- player.hidden=!isOn;
- if(!isOn){player.replaceChildren();return}
- if(player.querySelector("iframe"))return;
+ const dock=document.getElementById("globalSpotifyDock");
+ if(button){
+  button.textContent=isOn?"♫ Spotify: ON — TURN OFF":"♫ Spotify: OFF — TURN ON";
+  button.setAttribute("aria-pressed",String(isOn));
+ }
+ if(!dock)return;
+ if(!isOn){dock.replaceChildren();dock.hidden=true;return}
+ dock.hidden=false;
+ if(dock.querySelector("iframe"))return;
  const embed=document.createElement("iframe");
- embed.title="Spotify playlist player";
+ embed.title="Spotify background playlist player";
  embed.src=SPOTIFY_EMBED_URL;
- embed.width="100%";embed.height="352";
+ embed.width="320";embed.height="152";
  embed.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
- embed.loading="lazy";embed.style.border="0";embed.style.borderRadius="16px";
- player.appendChild(embed);
+ embed.loading="eager";embed.style.border="0";embed.style.borderRadius="12px";
+ embed.setAttribute("allowfullscreen","");
+ dock.appendChild(embed);
 }
 function toggleMusic(){
  const button=document.getElementById("memoryMusicToggle");
  const isOn=button?.getAttribute("aria-pressed")==="true";
-
  syncMusicToggle(!isOn);
 }
 
@@ -610,7 +592,7 @@ function buildEventCountdowns(){const list=document.getElementById("eventCountdo
 function updateEventCountdowns(){COUNTDOWN_EVENTS.forEach((event,i)=>{const el=document.getElementById("eventTimer"+i);if(!el)return;const target=Date.parse(event.date),remaining=target-Date.now();if(!Number.isFinite(target)){el.textContent="Set a valid date";return}if(remaining<=0){el.textContent="The day has arrived!";return}el.textContent=Math.floor(remaining/86400000)+"d "+Math.floor(remaining/3600000)%24+"h "+Math.floor(remaining/60000)%60+"m "+Math.floor(remaining/1000)%60+"s"})}
 function updateGiftLock(){const button=document.getElementById("mysteryGiftButton");if(!button)return;const unlocked=isCountdownComplete();button.disabled=!unlocked;document.getElementById("giftLockText").textContent=unlocked?"The countdown is complete. Your mystery gift is ready.":"This gift stays locked until the main countdown finishes."}
 function openMysteryGift(){if(!isCountdownComplete()){updateGiftLock();return}document.getElementById("mysteryGiftReveal").hidden=false;document.getElementById("mysteryGiftMessage").textContent=SETTINGS.SPECIAL_MESSAGE;document.getElementById("mysteryGiftButton").disabled=true}
-buildSpotifyFrame();
+syncMusicToggle(true);
 buildMemoryWall();loadSavedMemories();startMemoryWallWind();buildSecretLetters();buildStarMap();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();
 /* Event countdowns use the shared timer below. */
 

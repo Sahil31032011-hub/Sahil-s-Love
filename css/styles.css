@@ -354,3 +354,9 @@ html.mood-blue body{background:radial-gradient(ellipse at 50% 15%,#183b62,#09061
 html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#090613 72%)}
 @media(max-width:520px){.time-capsule-card,.generated-message-card{padding:16px}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.album-card{height:220px}.album-front img{height:155px}}
 @media(prefers-reduced-motion:reduce){.album-card-inner,.scrapbook-page{transition:none;transform:none}}
+
+/* Soft animated signature drifting across every screen. */
+#yourLoveSahilLayer{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.your-love-sahil{position:absolute;bottom:-36px;white-space:nowrap;font:italic 15px/1.2 Georgia,serif;letter-spacing:1.3px;color:#ffd5eb;text-shadow:0 0 7px #ff75b5,0 0 18px #a78bfa;opacity:0;animation:yourLoveSahilFloat var(--duration,7s) ease-out forwards;transform:rotate(var(--tilt,0deg))}
+@keyframes yourLoveSahilFloat{0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--tilt,0deg)) scale(.82)}12%{opacity:.72}72%{opacity:.55}100%{opacity:0;transform:translate3d(var(--drift,0px),calc(-1 * var(--rise,150px)),0) rotate(var(--tilt,0deg)) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#yourLoveSahilLayer{display:none}.your-love-sahil{animation:none}}

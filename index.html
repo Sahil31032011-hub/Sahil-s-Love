@@ -416,7 +416,7 @@ h1,.section-title{background:linear-gradient(100deg,#fff0fa,#ff8bc5 35%,#c9a5ff 
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Memory photo viewer">
  <button type="button" id="viewerClose" class="viewer-close" onclick="closeViewer()" aria-label="Close photo viewer">✕</button>
  <button type="button" id="viewerPrev" class="viewer-nav viewer-prev" onclick="stepViewer(-1)" aria-label="Previous photo">‹</button>
- <div class="viewer-paper"><div id="viewerFlipCard" class="viewer-flip-card"><div class="viewer-flip-inner"><div class="viewer-front"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><div id="viewerDate"></div><p class="flip-instruction">Tap the photo to turn it over</p></div><div class="viewer-back"><div class="postcard-stamp">POSTCARD · A MEMORY</div><h3 id="viewerBackTitle">A little story</h3><p id="viewerBackStory"></p><div class="postcard-location" id="viewerBackLocation"></div><div class="postcard-author" id="viewerBackAuthor"></div><button type="button" class="main-btn flip-back-button" onclick="flipViewerCard(false)">VIEW PHOTO</button></div></div></div><div id="viewerNote"></div></div>
+ <div class="viewer-paper"><div id="viewerFlipCard" class="viewer-flip-card"><div class="viewer-flip-inner"><div class="viewer-front" id="viewerFront" role="button" tabindex="0" aria-label="Flip photo to read its memory"><img id="viewerImage" src="" alt="Memory"><div id="viewerCaption"></div><div id="viewerDate"></div><p class="flip-instruction">Tap anywhere on this Polaroid to flip it</p></div><div class="viewer-back"><div class="postcard-stamp">POSTCARD · A MEMORY</div><h3 id="viewerBackTitle">A little story</h3><p id="viewerBackStory"></p><div class="postcard-location" id="viewerBackLocation"></div><div class="postcard-author" id="viewerBackAuthor"></div><button type="button" class="main-btn flip-back-button" onclick="flipViewerCard(false)">Flip Back ↻</button></div></div></div><div id="viewerNote"></div></div>
  <button type="button" id="viewerNext" class="viewer-nav viewer-next" onclick="stepViewer(1)" aria-label="Next photo">›</button>
  <p class="viewer-hint">Swipe to browse memories</p>
 </div>
@@ -608,7 +608,9 @@ function flipViewerCard(force){
  const next=typeof force==="boolean"?force:!card.classList.contains("is-flipped");
  card.classList.toggle("is-flipped",next);
 }
-document.getElementById("viewerImage").addEventListener("click",()=>flipViewerCard());
+const viewerFront=document.getElementById("viewerFront");
+viewerFront.addEventListener("click",()=>flipViewerCard());
+viewerFront.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();flipViewerCard();}});
 function openViewer(src,caption=""){
  const found=PHOTOS.findIndex(photo=>photo.src===src);
  viewerIndex=found>=0?found:0;

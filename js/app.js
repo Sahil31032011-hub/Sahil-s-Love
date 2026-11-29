@@ -116,10 +116,79 @@ function showScreen(id){
  document.getElementById(id).classList.add("active");
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="letterScreen")startTypewriter();
+ if(id==="envelopeScreen")resetEnvelopeLetter();
+ if(id!=="envelopeScreen")stopEnvelopeTyping();
  if(id==="countdownScreen" && specialMessageUnlocked && !specialMessageShown)showSpecialMessage(true);
  if(id!=="videoScreen")document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
  if(id!=="photoScreen")stopSlideshow();
  if(id!=="cinematicScreen")pauseCinematicShow();
+}
+
+/* ENVELOPE LETTER: open the envelope, slide out the paper, then type the message. */
+let envelopeTypingTimer=null,envelopeTypingIndex=0,envelopeTypingActive=false;
+function resetEnvelopeLetter(){
+ stopEnvelopeTyping();
+ const envelope=document.getElementById("interactiveEnvelope");
+ const text=document.getElementById("envelopeTypedText");
+ const cursor=document.getElementById("envelopeTypingCursor");
+ const signature=document.getElementById("envelopeSignature");
+ const next=document.getElementById("envelopeContinue");
+ const hint=document.getElementById("envelopeTypingHint");
+ if(!envelope||!text)return;
+ envelope.classList.remove("is-open");
+ envelope.setAttribute("aria-expanded","false");
+ text.textContent="";
+ if(cursor)cursor.style.display="none";
+ if(signature)signature.classList.remove("show");
+ if(next)next.hidden=true;
+ if(hint)hint.textContent="Tap the envelope to open your letter.";
+}
+function stopEnvelopeTyping(){
+ if(envelopeTypingTimer!==null){clearTimeout(envelopeTypingTimer);envelopeTypingTimer=null}
+ envelopeTypingActive=false;
+}
+function openEnvelopeLetter(){
+ const envelope=document.getElementById("interactiveEnvelope");
+ if(!envelope||envelope.classList.contains("is-open"))return;
+ envelope.classList.add("is-open");
+ envelope.setAttribute("aria-expanded","true");
+ const text=document.getElementById("envelopeTypedText");
+ const cursor=document.getElementById("envelopeTypingCursor");
+ const hint=document.getElementById("envelopeTypingHint");
+ const signature=document.getElementById("envelopeSignature");
+ const next=document.getElementById("envelopeContinue");
+ text.textContent="";
+ cursor.style.display="inline-block";
+ signature.classList.remove("show");
+ next.hidden=true;
+ envelopeTypingIndex=0;
+ envelopeTypingActive=true;
+ hint.textContent="Your letter is being written...";
+ const typeNext=()=>{
+  if(!envelopeTypingActive||!envelope.classList.contains("is-open"))return;
+  if(envelopeTypingIndex<SETTINGS.LETTER.length){
+   text.textContent+=SETTINGS.LETTER.charAt(envelopeTypingIndex++);
+   envelopeTypingTimer=setTimeout(typeNext,42);
+  }else{
+   envelopeTypingTimer=null;
+   envelopeTypingActive=false;
+   cursor.style.display="none";
+   signature.classList.add("show");
+   hint.textContent="Your letter is ready.";
+   next.hidden=false;
+  }
+ };
+ envelopeTypingTimer=setTimeout(typeNext,1050);
+}
+const interactiveEnvelope=document.getElementById("interactiveEnvelope");
+if(interactiveEnvelope){
+ interactiveEnvelope.addEventListener("click",openEnvelopeLetter);
+ interactiveEnvelope.addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){
+   event.preventDefault();
+   openEnvelopeLetter();
+  }
+ });
 }
 
 /* TYPEWRITER LETTER */

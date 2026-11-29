@@ -37,9 +37,19 @@
 
 <section id="envelopeScreen" class="screen"><div class="content">
  <h2 class="section-title">A message for you</h2>
- <div class="envelope-wrap"><div class="envelope"><div class="envelope-letter">💌</div><div class="envelope-flap"></div><div class="envelope-front"></div></div></div>
- <p class="envelope-caption">A little note, sealed with good wishes.</p>
- <button class="main-btn" onclick="showScreen('letterScreen')">READ THE LETTER ✨</button>
+ <p class="envelope-caption">Tap the envelope to open your letter.</p>
+ <div class="envelope-wrap">
+  <div class="envelope interactive-envelope" id="interactiveEnvelope" role="button" tabindex="0" aria-expanded="false" aria-label="Open the letter">
+   <div class="paper-letter" id="envelopePaper">
+    <h3>My Dearest Love,</h3>
+    <p id="envelopeTypedText"></p><span class="envelope-typing-cursor" id="envelopeTypingCursor">|</span>
+    <div class="paper-signature" id="envelopeSignature">Forever yours ❤</div>
+   </div>
+   <div class="envelope-letter">💌</div><div class="envelope-flap"></div><div class="envelope-front"></div>
+  </div>
+ </div>
+ <p id="envelopeTypingHint" class="envelope-caption" aria-live="polite">A little note, sealed with good wishes.</p>
+ <div class="controls"><button class="main-btn" id="envelopeContinue" onclick="showScreen('photoScreen')" hidden>SEE THE MEMORIES ✨</button></div>
  </div></section>
 
 <section id="letterScreen" class="screen">

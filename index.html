@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090613">
 <title>A Special Surprise | Built by Sahil</title>
-<link rel="stylesheet" href="css/styles.css?v=20261129-envelope-typewriter">
+<link rel="stylesheet" href="css/styles.css?v=20261129-letter-magic">
 </head>
 <body>
 <div id="starField" aria-hidden="true"></div>
@@ -35,20 +35,28 @@
  <p id="secretReveal" class="secret-reveal" hidden>You deserve kind words, happy moments and plenty of reasons to smile. 💗</p>
 </section>
 
-<section id="envelopeScreen" class="screen"><div class="content">
+<section id="envelopeScreen" class="screen"><div class="content cinematic-letter-scene" id="letterScene">
  <h2 class="section-title">A message for you</h2>
- <p class="envelope-caption">Tap the envelope to open your letter.</p>
+ <p class="envelope-caption">A little surprise is waiting inside.</p>
+ <div class="letter-atmosphere" id="letterAtmosphere" aria-hidden="true">
+  <div class="letter-fairy-lights"></div><div class="letter-constellation">✦　·　♡　·　✦</div>
+  <div class="letter-butterfly butterfly-one">🦋</div><div class="letter-butterfly butterfly-two">🦋</div>
+  <div class="letter-rose">🌹</div><div class="letter-photo photo-one">📷<small>a little memory</small></div>
+  <div class="letter-photo photo-two">💗<small>kept with care</small></div>
+ </div>
  <div class="envelope-wrap">
   <div class="envelope interactive-envelope" id="interactiveEnvelope" role="button" tabindex="0" aria-expanded="false" aria-label="Open the letter">
-   <div class="paper-letter" id="envelopePaper">
-    <h3>My Dearest Love,</h3>
-    <p id="envelopeTypedText"></p><span class="envelope-typing-cursor" id="envelopeTypingCursor">|</span>
+   <div class="letter-ribbon" aria-hidden="true"><span></span></div>
+   <div class="paper-letter" id="envelopePaper"><div class="paper-sparkle" aria-hidden="true">✧ ✦ ✧</div>
+    <h3>My Dearest Love,</h3><p id="envelopeTypedText"></p><span class="envelope-typing-cursor" id="envelopeTypingCursor">|</span>
     <div class="paper-signature" id="envelopeSignature">Forever yours ❤</div>
    </div>
    <div class="envelope-letter">💌</div><div class="envelope-flap"></div><div class="envelope-front"></div>
+   <div class="envelope-heart-glow" aria-hidden="true">❤</div>
   </div>
  </div>
- <p id="envelopeTypingHint" class="envelope-caption" aria-live="polite">A little note, sealed with good wishes.</p>
+ <div class="letter-cinematic-heart" id="letterCinematicHeart" aria-hidden="true">♡</div>
+ <p id="envelopeTypingHint" class="envelope-caption" aria-live="polite">Tap the envelope to open your letter.</p>
  <div class="controls"><button class="main-btn" id="envelopeContinue" onclick="showScreen('photoScreen')" hidden>SEE THE MEMORIES ✨</button></div>
  </div></section>
 

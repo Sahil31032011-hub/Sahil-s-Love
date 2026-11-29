@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090613">
 <title>A Special Surprise | Built by Sahil</title>
-<link rel="stylesheet" href="css/styles.css?v=20261129-letter-magic">
+<link rel="stylesheet" href="css/styles.css?v=20261129-letter-magic-2">
 </head>
 <body>
 <div id="starField" aria-hidden="true"></div>
@@ -36,26 +36,25 @@
 </section>
 
 <section id="envelopeScreen" class="screen"><div class="content cinematic-letter-scene" id="letterScene">
- <h2 class="section-title">A message for you</h2>
- <p class="envelope-caption">A little surprise is waiting inside.</p>
+ <h2 class="section-title">A message for you</h2><p class="envelope-caption">A little surprise is waiting inside.</p>
  <div class="letter-atmosphere" id="letterAtmosphere" aria-hidden="true">
-  <div class="letter-fairy-lights"></div><div class="letter-constellation">✦　·　♡　·　✦</div>
+  <div class="letter-fairy-lights"></div><div class="letter-constellation" id="letterConstellation">✦　·　♡　·　✦</div>
+  <div class="letter-aurora"></div><div class="letter-moon">☾</div><div class="letter-rain"></div>
+  <div class="letter-fireflies"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="letter-butterfly butterfly-one">🦋</div><div class="letter-butterfly butterfly-two">🦋</div>
-  <div class="letter-rose">🌹</div><div class="letter-photo photo-one">📷<small>a little memory</small></div>
-  <div class="letter-photo photo-two">💗<small>kept with care</small></div>
+  <div class="letter-rose">🌹</div><div class="letter-glass-dome">🌹</div>
+  <div class="letter-photo photo-one">📷<small>a little memory</small></div><div class="letter-photo photo-two">💗<small>kept with care</small></div>
  </div>
- <div class="envelope-wrap">
-  <div class="envelope interactive-envelope" id="interactiveEnvelope" role="button" tabindex="0" aria-expanded="false" aria-label="Open the letter">
-   <div class="letter-ribbon" aria-hidden="true"><span></span></div>
-   <div class="paper-letter" id="envelopePaper"><div class="paper-sparkle" aria-hidden="true">✧ ✦ ✧</div>
-    <h3>My Dearest Love,</h3><p id="envelopeTypedText"></p><span class="envelope-typing-cursor" id="envelopeTypingCursor">|</span>
-    <div class="paper-signature" id="envelopeSignature">Forever yours ❤</div>
-   </div>
-   <div class="envelope-letter">💌</div><div class="envelope-flap"></div><div class="envelope-front"></div>
-   <div class="envelope-heart-glow" aria-hidden="true">❤</div>
+ <div class="letter-hourglass" aria-hidden="true"><span>⌛</span><small>every moment matters</small></div>
+ <div class="envelope-wrap"><div class="envelope interactive-envelope" id="interactiveEnvelope" role="button" tabindex="0" aria-expanded="false" aria-label="Open the letter">
+  <div class="letter-ribbon" aria-hidden="true"><span></span></div><div class="letter-wax-seal" aria-hidden="true">❤</div>
+  <div class="paper-letter" id="envelopePaper"><div class="paper-sparkle" aria-hidden="true">✧ ✦ ✧</div>
+   <h3>My Dearest Love,</h3><p id="envelopeTypedText"></p><span class="envelope-typing-cursor" id="envelopeTypingCursor">|</span>
+   <div class="paper-signature" id="envelopeSignature">Forever yours ❤</div><div class="letter-secret-line" id="letterSecretLine">A little extra happiness, just for you. ✨</div>
   </div>
- </div>
- <div class="letter-cinematic-heart" id="letterCinematicHeart" aria-hidden="true">♡</div>
+  <div class="envelope-letter">💌</div><div class="envelope-flap"></div><div class="envelope-front"></div><div class="envelope-heart-glow" aria-hidden="true">❤</div>
+ </div></div>
+ <div class="letter-cinematic-heart" id="letterCinematicHeart" aria-hidden="true">♡</div><div class="letter-floating-notes" id="letterFloatingNotes" aria-hidden="true">♪　♫　♪</div>
  <p id="envelopeTypingHint" class="envelope-caption" aria-live="polite">Tap the envelope to open your letter.</p>
  <div class="controls"><button class="main-btn" id="envelopeContinue" onclick="showScreen('photoScreen')" hidden>SEE THE MEMORIES ✨</button></div>
  </div></section>
@@ -164,6 +163,6 @@
 </div>
 
 <div id="globalSpotifyDock" class="global-spotify-dock" aria-label="Background Spotify player"><div class="spotify-drag-handle" title="Drag to move Spotify player" aria-label="Move Spotify player" role="button" tabindex="0">⋮⋮ MOVE</div></div>
-<script src="js/app.js?v=20261128-romantic-visualizer"></script>
+<script src="js/app.js?v=20261129-letter-magic-2"></script>
 </body>
 </html>

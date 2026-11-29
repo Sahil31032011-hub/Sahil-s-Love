@@ -408,3 +408,47 @@ html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#09061
  background:#d81b60;
  clip-path:polygon(0 0,100% 0,50% 100%);
 }
+
+/* THE LETTER EXPERIENCE — twelve coordinated animation layers. */
+#envelopeScreen .content{position:relative;isolation:isolate}.cinematic-letter-scene{min-height:90vh}
+.letter-atmosphere{position:absolute;inset:-8vh -8vw;z-index:-1;pointer-events:none;overflow:hidden}
+.letter-fairy-lights{position:absolute;inset:0;background:radial-gradient(circle at 12% 22%,#ffcd7659 0 2px,transparent 5px),radial-gradient(circle at 83% 18%,#ffda9159 0 2px,transparent 5px),radial-gradient(circle at 18% 78%,#ffaed24d 0 2px,transparent 5px),radial-gradient(circle at 88% 72%,#ffcd764d 0 2px,transparent 5px);animation:fairyGlow 3s ease-in-out infinite alternate}
+@keyframes fairyGlow{from{opacity:.35;filter:blur(1px)}to{opacity:1;filter:blur(0);transform:scale(1.025)}}
+.letter-constellation{position:absolute;top:13%;left:50%;transform:translateX(-50%);color:#ffd6ed;letter-spacing:12px;font-size:clamp(15px,3vw,25px);text-shadow:0 0 12px #ff8bc8;opacity:.55;animation:constellationPulse 4s ease-in-out infinite}
+@keyframes constellationPulse{0%,100%{opacity:.25;filter:brightness(.8)}50%{opacity:1;filter:brightness(1.7)}}
+.letter-butterfly{position:absolute;font-size:25px;filter:drop-shadow(0 0 9px #ff9ed4);opacity:0}
+.butterfly-one{top:36%;left:7%;animation:butterflyFlight 8s ease-in-out infinite}.butterfly-two{top:62%;right:7%;animation:butterflyFlightTwo 10s ease-in-out infinite 1s}
+@keyframes butterflyFlight{0%,15%{opacity:0;transform:translate(0,25px) rotate(-15deg)}30%,75%{opacity:.9}100%{opacity:0;transform:translate(110px,-90px) rotate(20deg)}}
+@keyframes butterflyFlightTwo{0%,15%{opacity:0;transform:translate(0,20px)}30%,75%{opacity:.85}100%{opacity:0;transform:translate(-100px,-80px) rotate(-20deg)}}
+.letter-rose{position:absolute;right:10%;bottom:13%;font-size:clamp(35px,6vw,60px);opacity:0;transform:scale(.15) rotate(-35deg);filter:drop-shadow(0 0 15px #ff6eaaa6);transition:opacity 1.1s ease,transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.letter-reveal .letter-rose{opacity:1;transform:scale(1) rotate(0)}
+.letter-photo{position:absolute;width:90px;height:112px;padding:9px 7px 5px;background:#fff7fb;color:#a63870;border:1px solid #f7c4dc;border-radius:3px;box-shadow:0 8px 24px #0005;font-size:28px;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.letter-photo small{font:9px Georgia,serif;color:#8f5270}.photo-one{left:5%;top:35%;transform:rotate(-13deg) translateY(35px)}.photo-two{right:5%;top:36%;transform:rotate(12deg) translateY(35px)}
+.letter-reveal .letter-photo{opacity:.9;animation:photoFloat 4s ease-in-out infinite}.letter-reveal .photo-two{animation-delay:.5s}
+@keyframes photoFloat{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.letter-petal,.letter-spark{position:absolute;top:-25px;z-index:4;pointer-events:none;animation:petalFall linear forwards;filter:drop-shadow(0 0 5px #ffb4dc99)}
+@keyframes petalFall{0%{transform:translate3d(0,-5vh,0) rotate(0) scale(.65);opacity:0}12%{opacity:.95}100%{transform:translate3d(65px,105vh,0) rotate(500deg) scale(1.15);opacity:0}}
+.letter-spark{color:#ffe6a6;text-shadow:0 0 10px #ffc6e9;animation-name:sparkDrift}
+@keyframes sparkDrift{0%{transform:translateY(-5vh) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(25px,100vh) scale(1.4);opacity:0}}
+.letter-ribbon{position:absolute;inset:0;z-index:7;pointer-events:none;transition:opacity .5s ease,transform .7s ease}
+.letter-ribbon:before,.letter-ribbon:after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);background:linear-gradient(90deg,#d94c91,#ffb2d7,#d94c91);box-shadow:0 2px 9px #8b174e66}
+.letter-ribbon:before{width:24px;height:100%}.letter-ribbon:after{height:22px;width:100%;top:45%}
+.letter-ribbon span:before,.letter-ribbon span:after{content:"";position:absolute;left:50%;top:42%;width:24px;height:25px;border:5px solid #ffacd3;border-radius:70% 70% 8% 70%;z-index:1}
+.letter-ribbon span:before{transform:translateX(-23px) rotate(25deg)}.letter-ribbon span:after{transform:translateX(1px) scaleX(-1) rotate(25deg)}
+.interactive-envelope.is-open .letter-ribbon{opacity:0;transform:scale(1.2) rotate(8deg)}
+.envelope-heart-glow{position:absolute;z-index:8;left:50%;top:48%;transform:translate(-50%,-50%);color:#fff1fa;font-size:28px;text-shadow:0 0 8px #ff7fbd,0 0 20px #ff3e9d;pointer-events:none;animation:sealGlow 1.8s ease-in-out infinite}
+@keyframes sealGlow{0%,100%{filter:brightness(.85);scale:1}50%{filter:brightness(1.8);scale:1.22}}
+.interactive-envelope.is-open .envelope-heart-glow{opacity:0;transition:opacity .25s}
+.interactive-envelope .paper-letter{transform-style:preserve-3d;backface-visibility:hidden;box-shadow:0 7px 20px #0003,inset 0 0 25px #ffdc e54d}
+.interactive-envelope.is-open .paper-letter{animation:paperUnfold .9s ease both}
+@keyframes paperUnfold{0%{filter:brightness(.8);transform:translateY(0) rotateX(-25deg) scale(.92)}55%{filter:brightness(1.12)}100%{filter:brightness(1);transform:translateY(-105px) scale(1.04)}}
+.paper-sparkle{position:absolute;right:13px;top:8px;color:#e7a1c2;letter-spacing:5px;opacity:.6;animation:paperTwinkle 2s ease-in-out infinite}
+@keyframes paperTwinkle{50%{opacity:1;text-shadow:0 0 9px #ed8fc1}}
+.letter-finished .paper-letter{box-shadow:0 0 0 1px #ffe0ee,0 0 30px #ff7dbe59,0 16px 35px #0005}
+.letter-cinematic-heart{font-size:0;line-height:1;color:#ff9dcb;text-shadow:0 0 18px #ff69b4,0 0 40px #d94c91;opacity:0;transform:scale(.2);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.letter-cinematic-heart.show{font-size:clamp(25px,5vw,45px);opacity:1;transform:scale(1);animation:cinematicHeart 2s ease-in-out infinite}
+@keyframes cinematicHeart{0%,100%{filter:brightness(.9);text-shadow:0 0 12px #ff69b4}50%{filter:brightness(1.6);text-shadow:0 0 25px #ff69b4,0 0 55px #d94c91}}
+#envelopeContinue.letter-button-reveal{animation:buttonCinematic .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes buttonCinematic{from{opacity:0;transform:translateY(15px) scale(.92);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:600px){.letter-photo{width:55px;height:72px;font-size:19px}.letter-photo small{font-size:7px}.photo-one{left:0;top:18%}.photo-two{right:0;top:18%}.letter-rose{right:3%;bottom:8%}.letter-butterfly{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.letter-atmosphere *,.letter-ribbon,.envelope-heart-glow,.paper-sparkle,.paper-letter,.letter-cinematic-heart,#envelopeContinue.letter-button-reveal{animation:none!important;transition:none!important}.letter-petal,.letter-spark{display:none!important}}

@@ -117,7 +117,7 @@ function showScreen(id){
  window.scrollTo({top:0,behavior:"smooth"});
  if(id==="letterScreen")startTypewriter();
  if(id==="envelopeScreen")resetEnvelopeLetter();
- if(id!=="envelopeScreen")stopEnvelopeTyping();
+ if(id!=="envelopeScreen"){stopEnvelopeTyping();stopLetterParticles();}
  if(id==="countdownScreen" && specialMessageUnlocked && !specialMessageShown)showSpecialMessage(true);
  if(id!=="videoScreen")document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
  if(id!=="photoScreen")stopSlideshow();

@@ -124,70 +124,73 @@ function showScreen(id){
  if(id!=="cinematicScreen")pauseCinematicShow();
 }
 
-/* ENVELOPE LETTER: open the envelope, slide out the paper, then type the message. */
-let envelopeTypingTimer=null,envelopeTypingIndex=0,envelopeTypingActive=false;
+/* ENVELOPE LETTER: coordinated effects with the original SETTINGS.LETTER text. */
+let envelopeTypingTimer=null,envelopeTypingIndex=0,envelopeTypingActive=false,letterParticleTimer=null;
 function resetEnvelopeLetter(){
  stopEnvelopeTyping();
- const envelope=document.getElementById("interactiveEnvelope");
- const text=document.getElementById("envelopeTypedText");
- const cursor=document.getElementById("envelopeTypingCursor");
- const signature=document.getElementById("envelopeSignature");
- const next=document.getElementById("envelopeContinue");
- const hint=document.getElementById("envelopeTypingHint");
+ const envelope=document.getElementById("interactiveEnvelope"),text=document.getElementById("envelopeTypedText");
+ const cursor=document.getElementById("envelopeTypingCursor"),signature=document.getElementById("envelopeSignature");
+ const next=document.getElementById("envelopeContinue"),hint=document.getElementById("envelopeTypingHint");
+ const scene=document.getElementById("letterScene"),atmosphere=document.getElementById("letterAtmosphere");
  if(!envelope||!text)return;
- envelope.classList.remove("is-open");
- envelope.setAttribute("aria-expanded","false");
- text.textContent="";
- if(cursor)cursor.style.display="none";
- if(signature)signature.classList.remove("show");
- if(next)next.hidden=true;
+ envelope.classList.remove("is-open","letter-finished");
+ if(scene)scene.classList.remove("letter-reveal");
+ envelope.setAttribute("aria-expanded","false");text.textContent="";
+ if(cursor)cursor.style.display="none";if(signature)signature.classList.remove("show");
+ if(next){next.hidden=true;next.classList.remove("letter-button-reveal")}
  if(hint)hint.textContent="Tap the envelope to open your letter.";
+ if(atmosphere)atmosphere.querySelectorAll(".letter-petal,.letter-spark").forEach(node=>node.remove());
+ const heart=document.getElementById("letterCinematicHeart");if(heart)heart.classList.remove("show");
+ stopLetterParticles();
 }
-function stopEnvelopeTyping(){
- if(envelopeTypingTimer!==null){clearTimeout(envelopeTypingTimer);envelopeTypingTimer=null}
- envelopeTypingActive=false;
+function stopEnvelopeTyping(){if(envelopeTypingTimer!==null){clearTimeout(envelopeTypingTimer);envelopeTypingTimer=null}envelopeTypingActive=false}
+function stopLetterParticles(){if(letterParticleTimer!==null){clearInterval(letterParticleTimer);letterParticleTimer=null}}
+function launchLetterParticles(){
+ const atmosphere=document.getElementById("letterAtmosphere");if(!atmosphere)return;
+ stopLetterParticles();
+ const makeParticle=()=>{
+  const node=document.createElement("span"),petal=Math.random()>.35;
+  node.className=petal?"letter-petal":"letter-spark";
+  node.textContent=petal?["🌸","🌷","💗"][Math.floor(Math.random()*3)]:["✦","✧","·"][Math.floor(Math.random()*3)];
+  node.style.left=(4+Math.random()*92)+"%";node.style.animationDuration=(5+Math.random()*5)+"s";
+  node.style.fontSize=(12+Math.random()*12)+"px";atmosphere.appendChild(node);
+  setTimeout(()=>node.remove(),10500);
+ };
+ for(let i=0;i<12;i++)setTimeout(makeParticle,i*170);
+ letterParticleTimer=setInterval(makeParticle,650);
 }
 function openEnvelopeLetter(){
  const envelope=document.getElementById("interactiveEnvelope");
  if(!envelope||envelope.classList.contains("is-open"))return;
- envelope.classList.add("is-open");
- envelope.setAttribute("aria-expanded","true");
- const text=document.getElementById("envelopeTypedText");
- const cursor=document.getElementById("envelopeTypingCursor");
- const hint=document.getElementById("envelopeTypingHint");
- const signature=document.getElementById("envelopeSignature");
- const next=document.getElementById("envelopeContinue");
- text.textContent="";
- cursor.style.display="inline-block";
- signature.classList.remove("show");
- next.hidden=true;
- envelopeTypingIndex=0;
- envelopeTypingActive=true;
- hint.textContent="Your letter is being written...";
+ envelope.classList.add("is-open");envelope.setAttribute("aria-expanded","true");
+ const text=document.getElementById("envelopeTypedText"),cursor=document.getElementById("envelopeTypingCursor");
+ const hint=document.getElementById("envelopeTypingHint"),signature=document.getElementById("envelopeSignature");
+ const next=document.getElementById("envelopeContinue"),scene=document.getElementById("letterScene");
+ const heart=document.getElementById("letterCinematicHeart");
+ text.textContent="";cursor.style.display="inline-block";signature.classList.remove("show");
+ next.hidden=true;envelopeTypingIndex=0;envelopeTypingActive=true;hint.textContent="The letter is opening...";
+ launchLetterParticles();
  const typeNext=()=>{
   if(!envelopeTypingActive||!envelope.classList.contains("is-open"))return;
   if(envelopeTypingIndex<SETTINGS.LETTER.length){
    text.textContent+=SETTINGS.LETTER.charAt(envelopeTypingIndex++);
-   envelopeTypingTimer=setTimeout(typeNext,42);
+   envelopeTypingTimer=setTimeout(typeNext,44);
   }else{
-   envelopeTypingTimer=null;
-   envelopeTypingActive=false;
-   cursor.style.display="none";
-   signature.classList.add("show");
-   hint.textContent="Your letter is ready.";
-   next.hidden=false;
+   envelopeTypingTimer=null;envelopeTypingActive=false;cursor.style.display="none";
+   signature.classList.add("show");envelope.classList.add("letter-finished");
+   if(scene)scene.classList.add("letter-reveal");if(heart)heart.classList.add("show");
+   hint.textContent="A little message, written just for you.";next.hidden=false;
+   setTimeout(()=>{if(next.isConnected)next.classList.add("letter-button-reveal")},120);
   }
  };
- envelopeTypingTimer=setTimeout(typeNext,1050);
+ hint.textContent="Your letter is being written...";
+ envelopeTypingTimer=setTimeout(typeNext,1150);
 }
 const interactiveEnvelope=document.getElementById("interactiveEnvelope");
 if(interactiveEnvelope){
  interactiveEnvelope.addEventListener("click",openEnvelopeLetter);
  interactiveEnvelope.addEventListener("keydown",event=>{
-  if(event.key==="Enter"||event.key===" "){
-   event.preventDefault();
-   openEnvelopeLetter();
-  }
+  if(event.key==="Enter"||event.key===" "){event.preventDefault();openEnvelopeLetter()}
  });
 }
 

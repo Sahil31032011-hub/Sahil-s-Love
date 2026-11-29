@@ -124,24 +124,24 @@ function showScreen(id){
  if(id!=="cinematicScreen")pauseCinematicShow();
 }
 
-/* ENVELOPE LETTER: coordinated effects with the original SETTINGS.LETTER text. */
+/* ENVELOPE LETTER: layered cinematic animations and accessible keyboard controls. */
 let envelopeTypingTimer=null,envelopeTypingIndex=0,envelopeTypingActive=false,letterParticleTimer=null;
 function resetEnvelopeLetter(){
- stopEnvelopeTyping();
+ stopEnvelopeTyping();stopLetterParticles();
  const envelope=document.getElementById("interactiveEnvelope"),text=document.getElementById("envelopeTypedText");
  const cursor=document.getElementById("envelopeTypingCursor"),signature=document.getElementById("envelopeSignature");
  const next=document.getElementById("envelopeContinue"),hint=document.getElementById("envelopeTypingHint");
  const scene=document.getElementById("letterScene"),atmosphere=document.getElementById("letterAtmosphere");
  if(!envelope||!text)return;
  envelope.classList.remove("is-open","letter-finished");
- if(scene)scene.classList.remove("letter-reveal");
+ if(scene)scene.classList.remove("letter-reveal","music-playing");
  envelope.setAttribute("aria-expanded","false");text.textContent="";
  if(cursor)cursor.style.display="none";if(signature)signature.classList.remove("show");
  if(next){next.hidden=true;next.classList.remove("letter-button-reveal")}
  if(hint)hint.textContent="Tap the envelope to open your letter.";
- if(atmosphere)atmosphere.querySelectorAll(".letter-petal,.letter-spark").forEach(node=>node.remove());
+ const secret=document.getElementById("letterSecretLine");if(secret)secret.classList.remove("show");
  const heart=document.getElementById("letterCinematicHeart");if(heart)heart.classList.remove("show");
- stopLetterParticles();
+ if(atmosphere)atmosphere.querySelectorAll(".letter-petal,.letter-spark").forEach(node=>node.remove());
 }
 function stopEnvelopeTyping(){if(envelopeTypingTimer!==null){clearTimeout(envelopeTypingTimer);envelopeTypingTimer=null}envelopeTypingActive=false}
 function stopLetterParticles(){if(letterParticleTimer!==null){clearInterval(letterParticleTimer);letterParticleTimer=null}}
@@ -153,12 +153,17 @@ function launchLetterParticles(){
   node.className=petal?"letter-petal":"letter-spark";
   node.textContent=petal?["🌸","🌷","💗"][Math.floor(Math.random()*3)]:["✦","✧","·"][Math.floor(Math.random()*3)];
   node.style.left=(4+Math.random()*92)+"%";node.style.animationDuration=(5+Math.random()*5)+"s";
-  node.style.fontSize=(12+Math.random()*12)+"px";atmosphere.appendChild(node);
-  setTimeout(()=>node.remove(),10500);
+  node.style.fontSize=(12+Math.random()*12)+"px";atmosphere.appendChild(node);setTimeout(()=>node.remove(),10500);
  };
  for(let i=0;i<12;i++)setTimeout(makeParticle,i*170);
  letterParticleTimer=setInterval(makeParticle,650);
 }
+function syncLetterMusic(){
+ const audio=document.getElementById("backgroundMusic"),scene=document.getElementById("letterScene");
+ if(scene&&audio)scene.classList.toggle("music-playing",!audio.paused&&!audio.ended);
+}
+const letterMusic=document.getElementById("backgroundMusic");
+if(letterMusic)["play","pause","ended"].forEach(eventName=>letterMusic.addEventListener(eventName,syncLetterMusic));
 function openEnvelopeLetter(){
  const envelope=document.getElementById("interactiveEnvelope");
  if(!envelope||envelope.classList.contains("is-open"))return;
@@ -166,10 +171,10 @@ function openEnvelopeLetter(){
  const text=document.getElementById("envelopeTypedText"),cursor=document.getElementById("envelopeTypingCursor");
  const hint=document.getElementById("envelopeTypingHint"),signature=document.getElementById("envelopeSignature");
  const next=document.getElementById("envelopeContinue"),scene=document.getElementById("letterScene");
- const heart=document.getElementById("letterCinematicHeart");
- text.textContent="";cursor.style.display="inline-block";signature.classList.remove("show");
+ const heart=document.getElementById("letterCinematicHeart"),secret=document.getElementById("letterSecretLine");
+ text.textContent="";cursor.style.display="inline-block";signature.classList.remove("show");if(secret)secret.classList.remove("show");
  next.hidden=true;envelopeTypingIndex=0;envelopeTypingActive=true;hint.textContent="The letter is opening...";
- launchLetterParticles();
+ syncLetterMusic();launchLetterParticles();
  const typeNext=()=>{
   if(!envelopeTypingActive||!envelope.classList.contains("is-open"))return;
   if(envelopeTypingIndex<SETTINGS.LETTER.length){
@@ -179,18 +184,30 @@ function openEnvelopeLetter(){
    envelopeTypingTimer=null;envelopeTypingActive=false;cursor.style.display="none";
    signature.classList.add("show");envelope.classList.add("letter-finished");
    if(scene)scene.classList.add("letter-reveal");if(heart)heart.classList.add("show");
+   if(secret)setTimeout(()=>secret.classList.add("show"),700);
    hint.textContent="A little message, written just for you.";next.hidden=false;
    setTimeout(()=>{if(next.isConnected)next.classList.add("letter-button-reveal")},120);
   }
  };
- hint.textContent="Your letter is being written...";
- envelopeTypingTimer=setTimeout(typeNext,1150);
+ hint.textContent="Your letter is being written...";envelopeTypingTimer=setTimeout(typeNext,1150);
 }
 const interactiveEnvelope=document.getElementById("interactiveEnvelope");
 if(interactiveEnvelope){
  interactiveEnvelope.addEventListener("click",openEnvelopeLetter);
- interactiveEnvelope.addEventListener("keydown",event=>{
-  if(event.key==="Enter"||event.key===" "){event.preventDefault();openEnvelopeLetter()}
+ interactiveEnvelope.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openEnvelopeLetter()}});
+}
+const letterConstellation=document.getElementById("letterConstellation");
+if(letterConstellation&&typeof SETTINGS!=="undefined"){
+ const first=SETTINGS.YOUR_NAME&&SETTINGS.YOUR_NAME!=="YOUR NAME"?SETTINGS.YOUR_NAME:"Sahil";
+ const second=SETTINGS.HER_NAME&&SETTINGS.HER_NAME!=="HER NAME"?SETTINGS.HER_NAME:"Special Star";
+ letterConstellation.textContent=first+" ✦ "+second;
+}
+if(typeof PHOTOS!=="undefined"&&PHOTOS.length){
+ const cards=document.querySelectorAll("#letterAtmosphere .letter-photo");
+ PHOTOS.slice(0,2).forEach((photo,index)=>{
+  const card=cards[index];if(!card||!photo||!photo.src)return;
+  card.textContent="";const image=document.createElement("img");image.src=photo.src;image.alt=photo.caption||"A saved memory";
+  const caption=document.createElement("small");caption.textContent=photo.caption||"a little memory";card.append(image,caption);card.classList.add("has-real-photo");
  });
 }
 

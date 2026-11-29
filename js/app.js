@@ -49,7 +49,6 @@ const SECRET_LETTERS=[
  {title:"A little reminder",date:"Open whenever you need it",message:"Even ordinary days can hold something good. Take things one step at a time and be kind to yourself."},
  {title:"A note for the future",date:"For another day",message:"May the days ahead bring new discoveries, good memories and opportunities to do things you are proud of."}
 ];
-const STAR_MESSAGES=["A little light for a bright day. ✨","Keep making wonderful memories.","Small steps can lead to meaningful things.","Wishing you calm, laughter and confidence.","There is always something new to discover.","Keep being curious and kind."];
 const MEMORY_QUIZ=[
  {question:"Which memories can this page display?",options:["Photos and videos","Only spreadsheets","Only text files","Weather maps"],answer:0,why:"The page includes a photo gallery and a video gallery."},
  {question:"Which feature reveals notes one at a time?",options:["The message jar","The video player","The countdown clock","The photo viewer"],answer:0,why:"The message jar chooses and displays a note when opened."},
@@ -330,7 +329,7 @@ VIDEOS.forEach(video=>{
 
 /* Persistent Spotify player: one iframe is shared across every screen.
    Browsers/Spotify require a user gesture for playback; autoplay cannot be guaranteed. */
-let romanticVisualizerFrame=null,romanticVisualizerOn=false,romanticVisualizerPhase=0;
+
 function syncMusicToggle(isOn){
  const button=document.getElementById("memoryMusicToggle");
  const dock=document.getElementById("globalSpotifyDock");
@@ -338,7 +337,6 @@ function syncMusicToggle(isOn){
   button.textContent=isOn?"♫ Spotify: ON — TURN OFF":"♫ Spotify: OFF — TURN ON";
   button.setAttribute("aria-pressed",String(isOn));
  }
- setRomanticVisualizer(isOn);
  if(!dock)return;
  if(!isOn){dock.replaceChildren();dock.hidden=true;return}
  dock.hidden=false;
@@ -710,7 +708,6 @@ document.getElementById("pinMemoryForm").addEventListener("submit",async event=>
 });
 
 function buildSecretLetters(){const list=document.getElementById("secretLetterList");if(!list)return;SECRET_LETTERS.forEach((letter,i)=>{const card=document.createElement("button");card.type="button";card.className="secret-letter-card";const icon=document.createElement("span");icon.textContent="💌";const title=document.createElement("strong");title.textContent=letter.title||("Secret letter "+(i+1));const date=document.createElement("small");date.textContent=letter.date||"A note for you";card.append(icon,title,date);card.onclick=()=>{const panel=document.getElementById("secretLetterReading");panel.hidden=false;panel.textContent=(letter.title||"A little note")+"\n\n"+(letter.message||"")};list.append(card)})}
-function buildStarMap(){const map=document.getElementById("interactiveStarMap");const points=[[12,25],[28,58],[42,18],[56,43],[72,22],[85,61],[65,78],[35,82],[18,72],[91,34],[49,65],[77,48]];points.forEach((p,i)=>{const star=document.createElement("button");star.type="button";star.className="map-star";star.style.left=p[0]+"%";star.style.top=p[1]+"%";star.style.animationDelay=(i*.13)+"s";star.setAttribute("aria-label","Reveal star message "+(i+1));star.onclick=()=>document.getElementById("starMapMessage").textContent=STAR_MESSAGES[i%STAR_MESSAGES.length];map.append(star)})}
 let quizIndex=0,quizScore=0,quizAnswered=false;
 function startMemoryQuiz(){quizIndex=0;quizScore=0;renderMemoryQuiz()}
 function renderMemoryQuiz(){const q=MEMORY_QUIZ[quizIndex],progress=document.getElementById("quizProgress"),question=document.getElementById("quizQuestion"),options=document.getElementById("quizOptions"),feedback=document.getElementById("quizFeedback"),next=document.getElementById("quizNext"),restart=document.getElementById("quizRestart");if(!q){progress.textContent="Quiz complete";question.textContent="Your score: "+quizScore+" / "+MEMORY_QUIZ.length;options.innerHTML="";feedback.textContent="Thanks for playing.";next.hidden=true;restart.hidden=false;return}progress.textContent="Question "+(quizIndex+1)+" of "+MEMORY_QUIZ.length;question.textContent=q.question;options.innerHTML="";feedback.textContent="";next.hidden=true;restart.hidden=true;quizAnswered=false;q.options.forEach((label,i)=>{const btn=document.createElement("button");btn.type="button";btn.className="quiz-option";btn.textContent=label;btn.onclick=()=>{if(quizAnswered)return;quizAnswered=true;const correct=i===q.answer;if(correct)quizScore++;[...options.children].forEach((b,j)=>{b.disabled=true;if(j===q.answer)b.classList.add("selected-correct");else if(j===i)b.classList.add("selected-wrong")});feedback.textContent=(correct?"That's right. ":"Not quite. ")+q.why;next.textContent=quizIndex===MEMORY_QUIZ.length-1?"SEE RESULTS":"NEXT QUESTION";next.hidden=false};options.append(btn)})}
@@ -726,7 +723,7 @@ function updateEventCountdowns(){COUNTDOWN_EVENTS.forEach((event,i)=>{const el=d
 function updateGiftLock(){const button=document.getElementById("mysteryGiftButton");if(!button)return;const unlocked=isCountdownComplete();button.disabled=!unlocked;document.getElementById("giftLockText").textContent=unlocked?"The countdown is complete. Your mystery gift is ready.":"This gift stays locked until the main countdown finishes."}
 function openMysteryGift(){if(!isCountdownComplete()){updateGiftLock();return}document.getElementById("mysteryGiftReveal").hidden=false;document.getElementById("mysteryGiftMessage").textContent=SETTINGS.SPECIAL_MESSAGE;document.getElementById("mysteryGiftButton").disabled=true}
 syncMusicToggle(true);
-buildMemoryWall();loadSavedMemories();startMemoryWallWind();buildSecretLetters();buildStarMap();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();refreshNewFeatures();
+buildMemoryWall();loadSavedMemories();startMemoryWallWind();buildSecretLetters();buildEventCountdowns();startMemoryQuiz();renderCinemaSlide();refreshNewFeatures();
 try{const savedMood=localStorage.getItem("sahils-love-mood-v1");if(savedMood)setMood(savedMood)}catch(error){}
 /* Event countdowns use the shared timer below. */
 
@@ -890,61 +887,6 @@ function setMood(mood){
  if(mood!=="default")root.classList.add("mood-"+mood);
  document.getElementById("moodStatus").textContent=mood==="default"?"Default atmosphere selected.":mood.charAt(0).toUpperCase()+mood.slice(1)+" atmosphere selected.";
  try{localStorage.setItem("sahils-love-mood-v1",mood)}catch(error){}
-}
-function setRomanticVisualizer(isOn){
- romanticVisualizerOn=Boolean(isOn);
- const status=document.getElementById("visualizerStatus");
- if(status)status.textContent=romanticVisualizerOn?"A little love in every beat — Spotify is ON.":"Spotify is OFF. The romantic lights are resting.";
- if(romanticVisualizerOn)startMusicVisualizer();
- else pauseMusicVisualizer();
-}
-function startMusicVisualizer(){
- const canvas=document.getElementById("musicVisualizer");
- if(!canvas)return;
- romanticVisualizerOn=true;
- if(romanticVisualizerFrame)cancelAnimationFrame(romanticVisualizerFrame);
- const ctx=canvas.getContext("2d");
- const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const draw=()=>{
-  if(!romanticVisualizerOn)return;
-  const w=canvas.width,h=canvas.height;
-  ctx.clearRect(0,0,w,h);
-  const glow=ctx.createRadialGradient(w*.5,h*.48,8,w*.5,h*.48,w*.58);
-  glow.addColorStop(0,"rgba(197,83,159,.24)");glow.addColorStop(1,"rgba(12,7,27,0)");
-  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-  const bars=48,gap=7,bw=(w-gap*(bars-1))/bars;
-  for(let i=0;i<bars;i++){
-   const wave=(Math.sin(i*.36+romanticVisualizerPhase)+Math.sin(i*.17-romanticVisualizerPhase*.72))*.5;
-   const pulse=reduced?.5:(Math.sin(romanticVisualizerPhase*1.4+i*.22)+1)*.5;
-   const height=12+((wave+1)*.24+pulse*.38)*h*.58;
-   const x=i*(bw+gap),y=(h-height)/2;
-   const grad=ctx.createLinearGradient(0,y,0,y+height);
-   grad.addColorStop(0,"#ffe1f1");grad.addColorStop(.48,"#ff79bc");grad.addColorStop(1,"#9876ee");
-   ctx.fillStyle=grad;ctx.shadowColor="#ff83c5";ctx.shadowBlur=12;
-   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,bw,height,5);else ctx.rect(x,y,bw,height);ctx.fill();
-  }
-  ctx.shadowBlur=0;
-  const hearts=["♡","♥","✦","♡","✧"];
-  for(let i=0;i<hearts.length;i++){
-   const x=(i+1)*w/(hearts.length+1)+Math.sin(romanticVisualizerPhase+i)*24;
-   const y=32+Math.cos(romanticVisualizerPhase*.8+i*1.7)*12;
-   ctx.globalAlpha=.45+((Math.sin(romanticVisualizerPhase+i)+1)*.18);
-   ctx.fillStyle=i%2?"#c8a6ff":"#ffc5e3";
-   ctx.font="22px Georgia";ctx.fillText(hearts[i],x,y);
-  }
-  ctx.globalAlpha=1;
-  if(!reduced)romanticVisualizerPhase+=.035;
-  romanticVisualizerFrame=requestAnimationFrame(draw);
- };
- draw();
-}
-function pauseMusicVisualizer(){
- romanticVisualizerOn=false;
- if(romanticVisualizerFrame){cancelAnimationFrame(romanticVisualizerFrame);romanticVisualizerFrame=null}
- const canvas=document.getElementById("musicVisualizer");
- if(canvas){const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height)}
- const status=document.getElementById("visualizerStatus");
- if(status)status.textContent="Spotify is OFF. Turn it ON from the Memory Wall to restart the romantic animation.";
 }
 function refreshNewFeatures(){
  buildScrapbook();buildAlbum();renderTimeCapsule();

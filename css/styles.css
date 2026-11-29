@@ -379,3 +379,24 @@ html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#09061
 .global-spotify-dock{overflow:visible}
 .spotify-drag-handle{position:absolute;right:8px;top:-23px;z-index:2;padding:4px 10px;border:1px solid rgba(255,160,220,.45);border-radius:8px 8px 0 0;background:#25152f;color:#ffd8ef;font:700 10px/1.2 Arial,sans-serif;letter-spacing:.08em;cursor:grab;touch-action:none;user-select:none}
 .spotify-drag-handle:active{cursor:grabbing}
+
+
+/* Interactive envelope with a paper letter and automatic handwriting-style typewriter. */
+.envelope-wrap{height:330px;perspective:1100px}
+.interactive-envelope{width:min(320px,82vw);height:205px;cursor:pointer;transform-style:preserve-3d;transition:transform .35s ease;isolation:isolate}
+.interactive-envelope:hover:not(.is-open){transform:translateY(-6px) scale(1.02)}
+.interactive-envelope .envelope-front{position:absolute;inset:0;z-index:3;background:linear-gradient(145deg,#f48fb1,#ec407a);clip-path:polygon(0 38%,50% 72%,100% 38%,100% 100%,0 100%);border-radius:0 0 8px 8px;pointer-events:none}
+.interactive-envelope .envelope-flap{width:100%;height:60%;border:0;border-left:160px solid transparent;border-right:160px solid transparent;border-top:120px solid #d81b60;z-index:5;animation:none;transition:transform .65s ease,opacity .3s ease;transform-origin:top center}
+.interactive-envelope .envelope-letter{z-index:4;top:42%;left:50%;transform:translate(-50%,-50%);font-size:27px;animation:none;transition:opacity .25s ease}
+.paper-letter{position:absolute;left:12px;right:12px;bottom:12px;height:175px;z-index:2;overflow:hidden;padding:17px 16px 14px;text-align:left;color:#50343d;background:repeating-linear-gradient(#fffdf8 0,#fffdf8 27px,#f4dce4 28px);border:1px solid #f1c8d6;border-radius:4px;box-shadow:0 5px 18px rgba(0,0,0,.18);transform:translateY(0);transition:transform .8s cubic-bezier(.2,.75,.2,1) .25s,height .8s ease .25s}
+.paper-letter h3{font:italic 17px Georgia,serif;color:#b52d68;margin:0 0 9px}
+.paper-letter p{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;color:#50343d;font:14px/1.65 "Segoe Print","Bradley Hand",cursive}
+.envelope-typing-cursor{display:none;color:#c2185b;animation:blink .7s infinite;font-weight:bold}
+.paper-signature{margin-top:10px;text-align:right;color:#ad1457;font:italic 14px Georgia,serif;opacity:0;transition:opacity .5s ease}
+.paper-signature.show{opacity:1}
+.interactive-envelope.is-open .envelope-flap{transform:rotateX(180deg);opacity:.2;z-index:1}
+.interactive-envelope.is-open .envelope-letter{opacity:0}
+.interactive-envelope.is-open .paper-letter{height:285px;transform:translateY(-105px) scale(1.04);z-index:6;transition-delay:.3s}
+#envelopeContinue[hidden]{display:none}
+@media(max-width:420px){.envelope-wrap{height:315px}.paper-letter{padding:14px 12px}.paper-letter p{font-size:12.5px}.interactive-envelope.is-open .paper-letter{transform:translateY(-95px) scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.paper-letter,.interactive-envelope .envelope-flap{transition:none}}

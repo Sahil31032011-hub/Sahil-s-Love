@@ -400,3 +400,11 @@ html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#09061
 #envelopeContinue[hidden]{display:none}
 @media(max-width:420px){.envelope-wrap{height:315px}.paper-letter{padding:14px 12px}.paper-letter p{font-size:12.5px}.interactive-envelope.is-open .paper-letter{transform:translateY(-95px) scale(1.02)}}
 @media(prefers-reduced-motion:reduce){.paper-letter,.interactive-envelope .envelope-flap{transition:none}}
+
+/* Envelope flap geometry and legacy triangle cleanup. */
+.interactive-envelope:before,.interactive-envelope:after{display:none}
+.interactive-envelope .envelope-flap{
+ width:100%;height:60%;border:0;
+ background:#d81b60;
+ clip-path:polygon(0 0,100% 0,50% 100%);
+}

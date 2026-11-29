@@ -481,3 +481,17 @@ html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#09061
 @keyframes musicNotesFloat{0%,100%{transform:translateY(8px);letter-spacing:8px}50%{transform:translateY(-8px);letter-spacing:16px}}
 @media(max-width:600px){.letter-hourglass{font-size:18px}.letter-moon{right:8%;top:12%}.letter-glass-dome{left:1%;bottom:5%;transform:scale(.75)}}
 @media(prefers-reduced-motion:reduce){.letter-hourglass,.letter-aurora,.letter-moon,.letter-rain,.letter-fireflies i,.letter-floating-notes{animation:none!important}.letter-rain{display:none}}
+
+
+/* FEATURE HUB: keep the opening screen uncluttered and collect extras on their own page. */
+.opening-feature-link{margin:24px auto 0;display:flex;justify-content:center}
+.feature-hub-content{max-width:980px}
+.feature-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin:28px auto 10px}
+.feature-card{min-height:116px;padding:18px 12px;border:1px solid rgba(255,180,220,.32);border-radius:18px;background:linear-gradient(145deg,rgba(72,35,80,.82),rgba(24,17,45,.88));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.2);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.feature-card span{font-size:30px}
+.feature-card strong{font-size:11px;letter-spacing:.7px;text-align:center}
+.feature-card:hover{transform:translateY(-4px);border-color:rgba(255,190,225,.8);box-shadow:0 12px 28px rgba(210,90,165,.2)}
+.home-nav-button{display:none;position:fixed;z-index:1000;right:16px;bottom:18px;border:1px solid rgba(255,205,230,.55);border-radius:999px;padding:12px 17px;background:rgba(37,20,52,.94);color:#fff;font-weight:700;letter-spacing:.4px;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer;backdrop-filter:blur(12px)}
+.home-nav-button.is-visible{display:block}
+@media(max-width:600px){.feature-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.feature-card{min-height:104px;padding:14px 8px}.home-nav-button{right:12px;bottom:12px;padding:11px 14px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.feature-card{transition:none}}

@@ -130,7 +130,7 @@
 
 <section id="scrapbookScreen" class="screen"><div class="content"><h2 class="section-title">Digital Scrapbook 📔</h2><p>A journal-style collection of photos and little stories.</p><div id="scrapbookPages" class="scrapbook-pages"></div></div></section>
 <section id="timeCapsuleScreen" class="screen"><div class="content"><h2 class="section-title">Time Capsule ⏳</h2><p>Write a note for a future date. It is saved only in this browser.</p><div class="time-capsule-card"><label>Message<textarea id="capsuleMessage" rows="4" maxlength="1000" placeholder="A note for the future..."></textarea></label><label>Unlock date<input id="capsuleDate" type="date"></label><button class="main-btn" onclick="saveTimeCapsule()">SEAL THE CAPSULE</button><p id="capsuleStatus" aria-live="polite"></p><div id="capsuleReveal" class="capsule-reveal" hidden></div></div></div></section>
-<section id="albumScreen" class="screen"><div class="content album-content"><h2 class="section-title">3D Memory Album 🖼️</h2><p>Swipe, drag or use the arrows to explore this educational photo demo.</p><div class="album-demo-stage"><button type="button" class="album-nav album-prev" id="albumPrev" aria-label="Previous photo">‹</button><div id="albumGrid" class="album-grid album-carousel" aria-label="3D educational photo album"></div><button type="button" class="album-nav album-next" id="albumNext" aria-label="Next photo">›</button></div><p class="album-demo-caption">Demo photos · Study, books and learning</p></div></section>
+<section id="albumScreen" class="screen"><div class="content album-content"><h2 class="section-title">3D Memory Album 🖼️</h2><p>Scroll to move through the photos, or use the arrows and drag the album.</p><div class="gallery"><ul id="albumGrid" class="cards" aria-label="Educational photo album"></ul><div class="actions"><button type="button" class="prev album-nav" id="albumPrev">PREV</button><button type="button" class="next album-nav" id="albumNext">NEXT</button></div><div class="drag-proxy"></div></div><p class="album-demo-caption">Demo photos · Study, books and learning</p></div></section>
 <section id="messageGeneratorScreen" class="screen"><div class="content"><h2 class="section-title">Secret Message Generator ✨</h2><p>Reveal a randomly selected note.</p><div class="generated-message-card"><div id="generatedMessage">A little surprise is waiting.</div><button class="main-btn" onclick="generateSecretMessage()">REVEAL A MESSAGE</button></div></div></section>
 <section id="moodScreen" class="screen"><div class="content"><h2 class="section-title">Mood Light 🌈</h2><p>Choose a colour atmosphere for this page.</p><div class="mood-options"><button class="mood-swatch mood-pink" onclick="setMood('pink')">PINK</button><button class="mood-swatch mood-violet" onclick="setMood('violet')">VIOLET</button><button class="mood-swatch mood-blue" onclick="setMood('blue')">BLUE</button><button class="mood-swatch mood-gold" onclick="setMood('gold')">GOLD</button><button class="mood-swatch mood-reset" onclick="setMood('default')">RESET</button></div><p id="moodStatus">Default atmosphere selected.</p></div></section>
 
@@ -179,6 +179,9 @@
 
 <button id="globalBackButton" class="global-back-button" type="button" onclick="goBack()" hidden aria-label="Go to previous page">← BACK</button>
 <div id="globalSpotifyDock" class="global-spotify-dock" aria-label="Background Spotify player"><div class="spotify-drag-handle" title="Drag to move Spotify player" aria-label="Move Spotify player" role="button" tabindex="0">⋮⋮ MOVE</div></div>
-<script src="js/app.js?v=20261129-feature-hub-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Draggable.min.js"></script>
+<script src="js/app.js?v=20261130-album-scroll-2"></script>
 </body>
 </html>

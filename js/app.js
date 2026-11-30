@@ -846,20 +846,61 @@ function buildScrapbook(){
   page.append(image,title,note,date);host.append(page);
  });
 }
+const DEMO_ALBUM=[
+ {src:"https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=85",caption:"Study Time",story:"A quiet desk, a clear plan and one page at a time."},
+ {src:"https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=85",caption:"Books & Ideas",story:"Every book opens a door to a new idea."},
+ {src:"https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=85",caption:"A World of Books",story:"Curiosity makes every subject worth exploring."},
+ {src:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85",caption:"Learn Together",story:"Good notes and steady effort make progress."},
+ {src:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=85",caption:"Classroom Moments",story:"Small lessons can lead to big discoveries."},
+ {src:"https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=85",caption:"Keep Growing",story:"Stay curious, ask questions and keep learning."},
+ {src:"https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=900&q=85",caption:"Reading Corner",story:"A little reading can take you a long way."}
+];
+let albumActiveIndex=0,albumPointerStart=null;
 function buildAlbum(){
- const host=document.getElementById("albumGrid");if(!host)return;host.replaceChildren();
- if(!PHOTOS.length){host.textContent="No photos yet. Add photos to PHOTOS or pin a memory to build your album.";return}
- PHOTOS.forEach((photo,index)=>{
+ const host=document.getElementById("albumGrid");if(!host)return;
+ host.replaceChildren();
+ const photos=PHOTOS.length?PHOTOS:DEMO_ALBUM;
+ photos.forEach((photo,index)=>{
   const card=document.createElement("button");card.type="button";card.className="album-card";
-  const inner=document.createElement("span");inner.className="album-card-inner";
-  const front=document.createElement("span");front.className="album-front";
-  const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Memory";
+  card.setAttribute("aria-label",(photo.caption||("Photo "+(index+1)))+" — select photo");
+  const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Educational demo photo";img.loading="lazy";
   const caption=document.createElement("strong");caption.textContent=photo.caption||("Memory "+(index+1));
-  front.append(img,caption);
-  const back=document.createElement("span");back.className="album-back";
-  const story=document.createElement("span");story.textContent=photo.story||photo.note||"A little moment, saved with care.";
-  back.append(story);inner.append(front,back);card.append(inner);
-  card.addEventListener("click",()=>card.classList.toggle("flipped"));host.append(card);
+  const story=document.createElement("span");story.className="album-card-story";story.textContent=photo.story||photo.note||"A little moment, saved with care.";
+  card.append(img,caption,story);
+  card.addEventListener("click",()=>{albumActiveIndex=index;updateAlbumCards();});
+  host.append(card);
+ });
+ albumActiveIndex=0;
+ updateAlbumCards();
+ const prev=document.getElementById("albumPrev"),next=document.getElementById("albumNext");
+ if(prev)prev.onclick=()=>moveAlbum(-1);
+ if(next)next.onclick=()=>moveAlbum(1);
+ host.onpointerdown=event=>{albumPointerStart=event.clientX;};
+ host.onpointerup=event=>{
+  if(albumPointerStart===null)return;
+  const delta=event.clientX-albumPointerStart;albumPointerStart=null;
+  if(Math.abs(delta)>35)moveAlbum(delta<0?1:-1);
+ };
+ host.onpointercancel=()=>{albumPointerStart=null;};
+}
+function moveAlbum(direction){
+ const count=document.querySelectorAll("#albumGrid .album-card").length;
+ if(!count)return;
+ albumActiveIndex=(albumActiveIndex+direction+count)%count;
+ updateAlbumCards();
+}
+function updateAlbumCards(){
+ const cards=[...document.querySelectorAll("#albumGrid .album-card")],count=cards.length;
+ cards.forEach((card,index)=>{
+  let offset=index-albumActiveIndex;
+  if(offset>count/2)offset-=count;
+  if(offset<-count/2)offset+=count;
+  const abs=Math.abs(offset);
+  card.style.setProperty("--album-offset",offset);
+  card.style.zIndex=String(20-abs);
+  card.style.opacity=abs>2?"0":String(1-abs*.18);
+  card.style.pointerEvents=abs>2?"none":"auto";
+  card.setAttribute("aria-current",index===albumActiveIndex?"true":"false");
  });
 }
 function generateSecretMessage(){

@@ -461,10 +461,10 @@ const continueButton=document.getElementById("continue");
 let revealTimer=null,shown=false;
 function checkEnd(){
  const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-8;
- if(atEnd&&!shown&&!revealTimer){revealTimer=setTimeout(()=>{shown=true;continueButton.classList.add("visible");document.getElementById("scrollHint").style.opacity="0"},2000)}
+ if(atEnd&&!shown&&!revealTimer){revealTimer=setTimeout(()=>{shown=true;const hint=document.getElementById("scrollHint");hint.innerHTML="WAIT... ⏳✋⌛";hint.style.opacity=".9";continueButton.classList.add("visible")},2000)}
  if(!atEnd&&revealTimer&&!shown){clearTimeout(revealTimer);revealTimer=null}
 }
-window.addEventListener("scroll",()=>{checkEnd();const hint=document.getElementById("scrollHint");if(hint&&window.scrollY>12){hint.innerHTML="WAIT... ⏳✋⌛";hint.style.opacity=".9"}else if(hint&&!shown){hint.innerHTML='SCROLL DOWN <span>↓</span>';hint.style.opacity=".9"}},{passive:true});
+window.addEventListener("scroll",()=>{checkEnd();const hint=document.getElementById("scrollHint");if(hint&&!shown){hint.innerHTML='SCROLL DOWN <span>↓</span>';hint.style.opacity=".9"}},{passive:true});
 window.addEventListener("resize",checkEnd);
 document.getElementById("replay").addEventListener("click",()=>{shown=false;clearTimeout(revealTimer);revealTimer=null;continueButton.classList.remove("visible");document.getElementById("scrollHint").innerHTML='SCROLL DOWN <span>↓</span>';document.getElementById("scrollHint").style.opacity=".9";window.scrollTo({top:0,behavior:"smooth"})});
 continueButton.addEventListener("click",()=>window.parent.postMessage({type:"sahils-love-parallax-done"},"*"));

@@ -120,6 +120,7 @@ function showScreen(id,remember=true){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  document.getElementById(id).classList.add("active");
  if(id==="parallaxScreen"){const frame=document.getElementById("parallaxJourneyFrame");if(frame&&frame.dataset.loaded!=="yes"){frame.dataset.loaded="yes";frame.src=frame.dataset.src}}
+ if(id==="albumScreen"){if(!document.querySelector("#albumGrid li"))buildAlbum();requestAnimationFrame(()=>initAlbumScrollAnimation())}
  const homeButton=document.getElementById("homeNavButton");
  if(homeButton)homeButton.classList.toggle("is-visible",!["lockScreen","openingScreen"].includes(id));
  window.scrollTo({top:0,behavior:"smooth"});
@@ -856,52 +857,69 @@ const DEMO_ALBUM=[
  {src:"https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=900&q=85",caption:"Reading Corner",story:"A little reading can take you a long way."}
 ];
 let albumActiveIndex=0,albumPointerStart=null;
+let albumScrollInitialized=false;
 function buildAlbum(){
  const host=document.getElementById("albumGrid");if(!host)return;
  host.replaceChildren();
  const photos=PHOTOS.length?PHOTOS:DEMO_ALBUM;
  photos.forEach((photo,index)=>{
-  const card=document.createElement("button");card.type="button";card.className="album-card";
-  card.setAttribute("aria-label",(photo.caption||("Photo "+(index+1)))+" — select photo");
-  const img=document.createElement("img");img.src=photo.src;img.alt=photo.caption||"Educational demo photo";img.loading="lazy";
-  const caption=document.createElement("strong");caption.textContent=photo.caption||("Memory "+(index+1));
-  const story=document.createElement("span");story.className="album-card-story";story.textContent=photo.story||photo.note||"A little moment, saved with care.";
-  card.append(img,caption,story);
-  card.addEventListener("click",()=>{albumActiveIndex=index;updateAlbumCards();});
-  host.append(card);
+  const card=document.createElement("li");
+  card.style.backgroundImage="url("+JSON.stringify(photo.src).slice(1,-1)+")";
+  card.setAttribute("role","img");
+  card.setAttribute("aria-label",photo.caption||("Memory "+(index+1)));
+  card.title=photo.caption||("Memory "+(index+1));
+  const caption=document.createElement("span");caption.className="album-photo-caption";caption.textContent=photo.caption||("Memory "+(index+1));
+  card.append(caption);host.append(card);
  });
- albumActiveIndex=0;
- updateAlbumCards();
- const prev=document.getElementById("albumPrev"),next=document.getElementById("albumNext");
- if(prev)prev.onclick=()=>moveAlbum(-1);
- if(next)next.onclick=()=>moveAlbum(1);
- host.onpointerdown=event=>{albumPointerStart=event.clientX;};
- host.onpointerup=event=>{
-  if(albumPointerStart===null)return;
-  const delta=event.clientX-albumPointerStart;albumPointerStart=null;
-  if(Math.abs(delta)>35)moveAlbum(delta<0?1:-1);
+ albumScrollInitialized=false;
+}
+function initAlbumScrollAnimation(){
+ if(albumScrollInitialized)return;
+ const gallery=document.querySelector("#albumScreen .gallery");
+ const cards=gsap.utils.toArray("#albumGrid li");
+ if(!gallery||cards.length<2||!window.gsap||!window.ScrollTrigger||!window.Draggable)return;
+ gsap.registerPlugin(ScrollTrigger,Draggable);
+ let iteration=0;
+ gsap.set(cards,{xPercent:400,opacity:0,scale:0});
+ const spacing=.1,snapTime=gsap.utils.snap(spacing);
+ const animateFunc=element=>{
+  const tl=gsap.timeline();
+  tl.fromTo(element,{scale:0,opacity:0},{scale:1,opacity:1,zIndex:100,duration:.5,yoyo:true,repeat:1,ease:"power1.in",immediateRender:false})
+    .fromTo(element,{xPercent:400},{xPercent:-400,duration:1,ease:"none",immediateRender:false},0);
+  return tl;
  };
- host.onpointercancel=()=>{albumPointerStart=null;};
+ const seamlessLoop=buildAlbumSeamlessLoop(cards,spacing,animateFunc);
+ const playhead={offset:0},wrapTime=gsap.utils.wrap(0,seamlessLoop.duration());
+ const scrub=gsap.to(playhead,{offset:0,onUpdate(){seamlessLoop.time(wrapTime(playhead.offset));},duration:.5,ease:"power3",paused:true});
+ const trigger=ScrollTrigger.create({trigger:gallery,start:"top top",end:"+=3000",pin:gallery,onUpdate(self){
+  const scroll=self.scroll();
+  if(scroll>self.end-1)wrap(1,2);
+  else if(scroll<1&&self.direction<0)wrap(-1,self.end-2);
+  else{scrub.vars.offset=(iteration+self.progress)*seamlessLoop.duration();scrub.invalidate().restart();}
+ }});
+ const progressToScroll=progress=>gsap.utils.clamp(1,trigger.end-1,gsap.utils.wrap(0,1,progress)*trigger.end);
+ const wrap=(delta,scrollTo)=>{iteration+=delta;trigger.scroll(scrollTo);trigger.update();};
+ function scrollToOffset(offset){
+  const snapped=snapTime(offset);
+  const progress=(snapped-seamlessLoop.duration()*iteration)/seamlessLoop.duration();
+  const scroll=progressToScroll(progress);
+  if(progress>=1||progress<0)return wrap(Math.floor(progress),scroll);
+  trigger.scroll(scroll);
+ }
+ ScrollTrigger.addEventListener("scrollEnd",()=>scrollToOffset(scrub.vars.offset));
+ document.getElementById("albumNext").onclick=()=>scrollToOffset(scrub.vars.offset+spacing);
+ document.getElementById("albumPrev").onclick=()=>scrollToOffset(scrub.vars.offset-spacing);
+ Draggable.create("#albumScreen .drag-proxy",{type:"x",trigger:"#albumGrid",onPress(){this.startOffset=scrub.vars.offset;},onDrag(){scrub.vars.offset=this.startOffset+(this.startX-this.x)*.001;scrub.invalidate().restart();},onDragEnd(){scrollToOffset(scrub.vars.offset);}});
+ albumScrollInitialized=true;
 }
-function moveAlbum(direction){
- const count=document.querySelectorAll("#albumGrid .album-card").length;
- if(!count)return;
- albumActiveIndex=(albumActiveIndex+direction+count)%count;
- updateAlbumCards();
-}
-function updateAlbumCards(){
- const cards=[...document.querySelectorAll("#albumGrid .album-card")],count=cards.length;
- cards.forEach((card,index)=>{
-  let offset=index-albumActiveIndex;
-  if(offset>count/2)offset-=count;
-  if(offset<-count/2)offset+=count;
-  const abs=Math.abs(offset);
-  card.style.setProperty("--album-offset",offset);
-  card.style.zIndex=String(20-abs);
-  card.style.opacity=abs>2?"0":String(1-abs*.18);
-  card.style.pointerEvents=abs>2?"none":"auto";
-  card.setAttribute("aria-current",index===albumActiveIndex?"true":"false");
- });
+function buildAlbumSeamlessLoop(items,spacing,animateFunc){
+ const overlap=Math.ceil(1/spacing),startTime=items.length*spacing+.5,loopTime=(items.length+overlap)*spacing+1;
+ const rawSequence=gsap.timeline({paused:true}),seamlessLoop=gsap.timeline({paused:true,repeat:-1,onRepeat(){this._time===this._dur&&(this._tTime+=this._dur-.01);}});
+ const total=items.length+overlap*2;
+ for(let i=0;i<total;i++){const index=i%items.length,time=i*spacing;rawSequence.add(animateFunc(items[index]),time);if(i<=items.length)seamlessLoop.addLabel("label"+i,time);}
+ rawSequence.time(startTime);
+ seamlessLoop.to(rawSequence,{time:loopTime,duration:loopTime-startTime,ease:"none"}).fromTo(rawSequence,{time:overlap*spacing+1},{time:startTime,duration:startTime-(overlap*spacing+1),immediateRender:false,ease:"none"});
+ return seamlessLoop;
 }
 function generateSecretMessage(){
  const host=document.getElementById("generatedMessage");if(!host)return;

@@ -113,6 +113,7 @@ document.getElementById("passwordInput").addEventListener("keydown",e=>{if(e.key
 function showScreen(id){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  document.getElementById(id).classList.add("active");
+ if(id==="parallaxScreen"){const frame=document.getElementById("parallaxJourneyFrame");if(frame&&frame.dataset.loaded!=="yes"){frame.dataset.loaded="yes";frame.src=frame.dataset.src}}
  const homeButton=document.getElementById("homeNavButton");
  if(homeButton)homeButton.classList.toggle("is-visible",!["lockScreen","openingScreen"].includes(id));
  window.scrollTo({top:0,behavior:"smooth"});

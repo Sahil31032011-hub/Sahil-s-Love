@@ -11,10 +11,10 @@ body{font-family:Arial,Helvetica,sans-serif;background:#17132b}
 .wrapper{position:relative;height:6000px;width:100%}
 svg.parallax{display:block;width:100%;height:100vh;position:fixed;z-index:3;top:0;left:0}
 .scrollElement{position:absolute;height:6000px;width:100%;top:0;z-index:4;pointer-events:none}
-#replay{position:fixed;bottom:22px;right:20px;z-index:20;border:1px solid #fff;border-radius:6px;padding:11px 15px;background:rgba(27,23,52,.3);color:#fff;cursor:pointer}
+#scrollHint{position:fixed;left:20px;bottom:25px;z-index:20;color:#fff;font:700 11px Arial,sans-serif;letter-spacing:2px;text-shadow:0 2px 8px #17132b;pointer-events:none;opacity:.9}#scrollHint span{display:inline-block;margin-left:7px;animation:hint-bob 1.2s ease-in-out infinite}@keyframes hint-bob{50%{transform:translateY(6px)}}#replay{position:fixed;bottom:22px;right:20px;z-index:20;border:1px solid #fff;border-radius:6px;padding:11px 15px;background:rgba(27,23,52,.3);color:#fff;cursor:pointer}
 #continue{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(14px);z-index:25;border:0;border-radius:28px;padding:15px 25px;background:linear-gradient(90deg,#e44c9a,#8859d9);color:#fff;font-weight:700;letter-spacing:.5px;box-shadow:0 0 25px #bd50b5;opacity:0;visibility:hidden;transition:opacity .7s,transform .7s,visibility .7s;cursor:pointer;white-space:nowrap}
 #continue.visible{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
-@media(max-width:520px){#continue{max-width:calc(100vw - 28px);font-size:13px;padding:13px 17px}#replay{font-size:11px;right:10px;bottom:78px}}
+@media(max-width:520px){#scrollHint{left:12px;bottom:25px;font-size:10px}#continue{max-width:calc(100vw - 28px);font-size:13px;padding:13px 17px}#replay{font-size:11px;right:10px;bottom:78px}}
 @media(prefers-reduced-motion:reduce){#continue{transition:none}}
 </style>
 </head>
@@ -389,6 +389,7 @@ svg.parallax{display:block;width:100%;height:100vh;position:fixed;z-index:3;top:
 </svg>
 <div class="scrollElement"></div>
 </div>
+<div id="scrollHint" aria-hidden="true">SCROLL DOWN <span>↓</span></div>
 <button id="replay" type="button">REPLAY FROM TOP</button>
 <button id="continue" type="button">CONTINUE TO LETTER 💌</button>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -460,12 +461,12 @@ const continueButton=document.getElementById("continue");
 let revealTimer=null,shown=false;
 function checkEnd(){
  const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-8;
- if(atEnd&&!shown&&!revealTimer){revealTimer=setTimeout(()=>{shown=true;continueButton.classList.add("visible")},2000)}
+ if(atEnd&&!shown&&!revealTimer){revealTimer=setTimeout(()=>{shown=true;continueButton.classList.add("visible");document.getElementById("scrollHint").style.opacity="0"},2000)}
  if(!atEnd&&revealTimer&&!shown){clearTimeout(revealTimer);revealTimer=null}
 }
 window.addEventListener("scroll",checkEnd,{passive:true});
 window.addEventListener("resize",checkEnd);
-document.getElementById("replay").addEventListener("click",()=>{shown=false;clearTimeout(revealTimer);revealTimer=null;continueButton.classList.remove("visible");window.scrollTo({top:0,behavior:"smooth"})});
+document.getElementById("replay").addEventListener("click",()=>{shown=false;clearTimeout(revealTimer);revealTimer=null;continueButton.classList.remove("visible");document.getElementById("scrollHint").style.opacity=".9";window.scrollTo({top:0,behavior:"smooth"})});
 continueButton.addEventListener("click",()=>window.parent.postMessage({type:"sahils-love-parallax-done"},"*"));
 </script>
 </body>

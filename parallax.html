@@ -467,16 +467,21 @@ function checkEnd(){
 window.addEventListener("scroll",()=>{checkEnd();const hint=document.getElementById("scrollHint");if(hint&&!shown){hint.innerHTML='SCROLL DOWN <span>↓</span>';hint.style.opacity=".9"}},{passive:true});
 window.addEventListener("resize",checkEnd);
 document.getElementById("replay").addEventListener("click",()=>{shown=false;clearTimeout(revealTimer);revealTimer=null;continueButton.classList.remove("visible");document.getElementById("scrollHint").innerHTML='SCROLL DOWN <span>↓</span>';document.getElementById("scrollHint").style.opacity=".9";window.scrollTo({top:0,behavior:"smooth"})});
-continueButton.addEventListener("click",()=>{
- continueButton.disabled=true;
+continueButton.addEventListener("click",event=>{
+ event.preventDefault();
+ event.stopPropagation();
+ if(continueButton.dataset.opening==="true")return;
+ continueButton.dataset.opening="true";
  continueButton.textContent="OPENING YOUR LETTER...";
- try{
-  if(window.parent&&typeof window.parent.showScreen==="function"){
-   window.parent.showScreen("envelopeScreen");
-   return;
-  }
- }catch(error){console.warn("Direct letter navigation unavailable:",error);}
+ continueButton.style.pointerEvents="none";
  window.parent.postMessage({type:"sahils-love-parallax-done"},"*");
+ setTimeout(()=>{
+  try{
+   if(window.parent&&typeof window.parent.showScreen==="function"){
+    window.parent.showScreen("envelopeScreen");
+   }
+  }catch(error){console.warn("Letter navigation fallback failed:",error);}
+ },250);
 });
 </script>
 </body>

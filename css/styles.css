@@ -495,3 +495,7 @@ html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#09061
 .home-nav-button.is-visible{display:block}
 @media(max-width:600px){.feature-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.feature-card{min-height:104px;padding:14px 8px}.home-nav-button{right:12px;bottom:12px;padding:11px 14px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.feature-card{transition:none}}
+
+
+/* Global previous-page navigation */
+.global-back-button{position:fixed;top:16px;left:16px;z-index:9998;padding:10px 16px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(20,12,35,.82);color:#fff;font:600 12px/1.2 inherit;letter-spacing:1px;backdrop-filter:blur(12px);box-shadow:0 5px 22px rgba(0,0,0,.24);cursor:pointer}.global-back-button[hidden]{display:none}.global-back-button:focus-visible{outline:2px solid #fff;outline-offset:3px}

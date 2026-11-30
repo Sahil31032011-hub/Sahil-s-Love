@@ -917,11 +917,13 @@ document.addEventListener("click",event=>{
  setTimeout(()=>heart.remove(),1150);
 });
 /* Give the opening a gentle reveal when the password is accepted. */
+window.addEventListener("message",event=>{if(event.origin!==window.location.origin)return;if(event.data&&event.data.type==="sahils-love-parallax-done")showScreen("featureHubScreen")});
 const originalUnlock=unlock;
 unlock=function(){
  const before=document.getElementById("passwordInput").value;
  if(before!==SETTINGS.PASSWORD){originalUnlock();return}
  originalUnlock();
+ showScreen("parallaxScreen");
 }
 /* Add a subtle glow pulse to the letter while it types. */
 const letterPanel=document.querySelector(".love-letter");

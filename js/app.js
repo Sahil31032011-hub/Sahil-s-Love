@@ -110,20 +110,40 @@ function unlock(){
 document.getElementById("passwordInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 
 /* SCREEN NAVIGATION */
+// Keep the hidden parallax iframe idle until the user enters that screen.
+const parallaxFrameForIdle=document.getElementById("parallaxJourneyFrame");
+if(parallaxFrameForIdle){
+ parallaxFrameForIdle.addEventListener("load",()=>{
+  const active=document.getElementById("parallaxScreen");
+  if(!active||!active.classList.contains("active")){
+   parallaxFrameForIdle.contentWindow.postMessage({type:"sahils-love-parallax-pause"},"*");
+  }
+ },{once:true});
+}
+
 const screenHistory=[];
 function goBack(){const previous=screenHistory.pop();if(previous)showScreen(previous,false);}
 function showScreen(id,remember=true){
  const current=document.querySelector(".screen.active");
+ const parallaxFrame=document.getElementById("parallaxJourneyFrame");
+ // Stop the SVG animation while its screen is hidden; it is expensive to keep
+ // dozens of scroll-linked and twinkling animations running in the background.
+ if(current&&current.id==="parallaxScreen"&&parallaxFrame){
+  parallaxFrame.contentWindow.postMessage({type:"sahils-love-parallax-pause"},"*");
+ }
  if(remember&&current&&current.id!==id)screenHistory.push(current.id);
  const backButton=document.getElementById("globalBackButton");
  if(backButton)backButton.hidden=screenHistory.length===0;
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  document.getElementById(id).classList.add("active");
- if(id==="parallaxScreen"){const frame=document.getElementById("parallaxJourneyFrame");if(frame){try{const win=frame.contentWindow;if(win&&win.ScrollTrigger){requestAnimationFrame(()=>{win.ScrollTrigger.refresh();win.scrollTo(0,0);});}}catch(error){console.warn("Parallax refresh skipped:",error);}}}
+ if(id==="parallaxScreen"&&parallaxFrame){
+  // Resume the existing scene without rebuilding ScrollTrigger or jumping the page.
+  requestAnimationFrame(()=>parallaxFrame.contentWindow.postMessage({type:"sahils-love-parallax-resume"},"*"));
+ }
  if(id==="albumScreen"){if(!document.querySelector("#albumGrid li"))buildAlbum();requestAnimationFrame(()=>initAlbumScrollAnimation())}
  const homeButton=document.getElementById("homeNavButton");
  if(homeButton)homeButton.classList.toggle("is-visible",!["lockScreen","openingScreen"].includes(id));
- window.scrollTo({top:0,behavior:"smooth"});
+ window.scrollTo({top:0,behavior:"auto"});
  if(id==="letterScreen")startTypewriter();
  if(id==="envelopeScreen")resetEnvelopeLetter();
  if(id!=="envelopeScreen"){stopEnvelopeTyping();stopLetterParticles();}
@@ -987,15 +1007,7 @@ window.addEventListener("message",event=>{
  const frame=document.getElementById("parallaxJourneyFrame");
  if(!frame||event.source!==frame.contentWindow)return;
  if(!event.data||event.data.type!=="sahils-love-parallax-done")return;
- try{
-  showScreen("envelopeScreen");
- }catch(error){
-  console.error("Envelope screen transition failed:",error);
-  document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
-  const envelope=document.getElementById("envelopeScreen");
-  if(envelope)envelope.classList.add("active");
-  try{resetEnvelopeLetter();}catch(resetError){console.error("Envelope reset failed:",resetError);}
- }
+ showScreen("envelopeScreen");
 });
 
 /* Add a subtle glow pulse to the letter while it types. */

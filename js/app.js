@@ -27,10 +27,7 @@ Sahil 💗`,
 const PHOTOS=[]; // Existing sample photos removed. New memories can still be pinned by visitors.
 
 /* ADD YOUR OWN VIDEO PATHS AND CAPTIONS */
-const VIDEOS=[
- {src:"videos/video1.mp4",caption:"A special video 💕"},
- {src:"videos/video2.mp4",caption:"Another beautiful memory 🌷"}
-];
+const VIDEOS=[]; // Add real video files here when you upload them to the videos/ folder.
 
 /* MUSIC FILE */
 const SPOTIFY_PLAYLIST_URL="https://open.spotify.com/playlist/5HNN0651C5N5zFp7qcI3vM"; // Connected playlist
@@ -302,6 +299,12 @@ memoryViewer.addEventListener("touchend",event=>{
 
 /* BUILD VIDEO GALLERY */
 const videoGallery=document.getElementById("videoGallery");
+if(!VIDEOS.length){
+ const empty=document.createElement("p");
+ empty.className="empty-media-note";
+ empty.textContent="No videos have been added yet.";
+ videoGallery.appendChild(empty);
+}
 VIDEOS.forEach(video=>{
  const card=document.createElement("div");card.className="video-card";
  const player=document.createElement("video");

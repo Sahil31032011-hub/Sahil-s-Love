@@ -467,7 +467,17 @@ function checkEnd(){
 window.addEventListener("scroll",()=>{checkEnd();const hint=document.getElementById("scrollHint");if(hint&&!shown){hint.innerHTML='SCROLL DOWN <span>↓</span>';hint.style.opacity=".9"}},{passive:true});
 window.addEventListener("resize",checkEnd);
 document.getElementById("replay").addEventListener("click",()=>{shown=false;clearTimeout(revealTimer);revealTimer=null;continueButton.classList.remove("visible");document.getElementById("scrollHint").innerHTML='SCROLL DOWN <span>↓</span>';document.getElementById("scrollHint").style.opacity=".9";window.scrollTo({top:0,behavior:"smooth"})});
-continueButton.addEventListener("click",()=>window.parent.postMessage({type:"sahils-love-parallax-done"},"*"));
+continueButton.addEventListener("click",()=>{
+ continueButton.disabled=true;
+ continueButton.textContent="OPENING YOUR LETTER...";
+ try{
+  if(window.parent&&typeof window.parent.showScreen==="function"){
+   window.parent.showScreen("envelopeScreen");
+   return;
+  }
+ }catch(error){console.warn("Direct letter navigation unavailable:",error);}
+ window.parent.postMessage({type:"sahils-love-parallax-done"},"*");
+});
 </script>
 </body>
 </html>

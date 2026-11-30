@@ -513,3 +513,8 @@ html.mood-gold body{background:radial-gradient(ellipse at 50% 15%,#57401c,#09061
 .album-demo-caption{color:#f2c5df;font:italic 13px Georgia,serif;letter-spacing:.06em}
 @media(max-width:600px){#albumScreen .cards{top:39%}#albumScreen .cards li{width:12rem;height:16rem}#albumScreen .gallery{min-height:480px}}
 @media(prefers-reduced-motion:reduce){#albumScreen .cards li{transition:none}}
+
+/* Full-screen parallax scene: keep the embedded scroll animation independent of screen reveal effects. */
+#parallaxScreen{padding:0!important;overflow:hidden!important;}
+#parallaxScreen.screen.active{animation:none!important;filter:none!important;transform:none!important;}
+#parallaxJourneyFrame{display:block;flex:1 1 auto;align-self:stretch;width:100%;min-width:100%;height:100vh;min-height:100vh;border:0;}

@@ -483,6 +483,16 @@ continueButton.addEventListener("click",event=>{
   }catch(error){console.warn("Letter navigation fallback failed:",error);}
  },250);
 });
+// The parent page pauses this entire animation tree while the iframe is hidden.
+window.addEventListener("message",event=>{
+ if(event.source!==window.parent||!event.data)return;
+ if(event.data.type==="sahils-love-parallax-pause"){
+  gsap.globalTimeline.pause();
+ }else if(event.data.type==="sahils-love-parallax-resume"){
+  gsap.globalTimeline.resume();
+  ScrollTrigger.update();
+ }
+});
 </script>
 </body>
 </html>

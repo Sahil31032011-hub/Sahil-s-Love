@@ -110,7 +110,13 @@ function unlock(){
 document.getElementById("passwordInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 
 /* SCREEN NAVIGATION */
-function showScreen(id){
+const screenHistory=[];
+function goBack(){const previous=screenHistory.pop();if(previous)showScreen(previous,false);}
+function showScreen(id,remember=true){
+ const current=document.querySelector(".screen.active");
+ if(remember&&current&&current.id!==id)screenHistory.push(current.id);
+ const backButton=document.getElementById("globalBackButton");
+ if(backButton)backButton.hidden=screenHistory.length===0;
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  document.getElementById(id).classList.add("active");
  if(id==="parallaxScreen"){const frame=document.getElementById("parallaxJourneyFrame");if(frame&&frame.dataset.loaded!=="yes"){frame.dataset.loaded="yes";frame.src=frame.dataset.src}}

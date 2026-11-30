@@ -33,16 +33,11 @@ const VIDEOS=[
 ];
 
 /* MUSIC FILE */
-const MUSIC_FILE="music/lovemusic.mp3";
 const SPOTIFY_PLAYLIST_URL="https://open.spotify.com/playlist/5HNN0651C5N5zFp7qcI3vM"; // Connected playlist
 
 /* EXTRA CUSTOM SETTINGS */
 const COUNTDOWN_TARGET = "2027-01-01T00:00:00+05:30"; // India time; include +05:30 for IST
 const COUNTDOWN_LABEL = "Until a day worth celebrating";
-const MUSIC_PLAYLIST = [
- {src:MUSIC_FILE,title:"Your special song"}
- // Add more: {src:"music/song2.mp3",title:"Another favourite"}
-];
 /* EXTRA INTERACTIVE EXPERIENCE CONTENT — customize these arrays */
 const SECRET_LETTERS=[
  {title:"A note for a bright day",date:"Whenever you need encouragement",message:"I hope today brings you a reason to smile. Keep learning, growing and being yourself. Your effort matters."},
@@ -71,8 +66,6 @@ const JAR_MESSAGES = [
 ];
 
 
-const music=document.getElementById("backgroundMusic");
-music.src=MUSIC_FILE;
 document.getElementById("openingTitle").textContent="For "+SETTINGS.NAME;
 document.getElementById("openingText").textContent=SETTINGS.OPENING_MESSAGE;
 document.getElementById("finalMessage").textContent=SETTINGS.FINAL_MESSAGE;
@@ -141,10 +134,7 @@ function showScreen(id,remember=true){
   requestAnimationFrame(()=>parallaxFrame.contentWindow.postMessage({type:"sahils-love-parallax-resume"},"*"));
  }
  if(id==="albumScreen"){if(!document.querySelector("#albumGrid li"))buildAlbum();requestAnimationFrame(()=>initAlbumScrollAnimation())}
- const homeButton=document.getElementById("homeNavButton");
- if(homeButton)homeButton.classList.toggle("is-visible",!["lockScreen","openingScreen"].includes(id));
  window.scrollTo({top:0,behavior:"auto"});
- if(id==="letterScreen")startTypewriter();
  if(id==="envelopeScreen")resetEnvelopeLetter();
  if(id!=="envelopeScreen"){stopEnvelopeTyping();stopLetterParticles();}
  if(id==="countdownScreen" && specialMessageUnlocked && !specialMessageShown)showSpecialMessage(true);
@@ -187,12 +177,6 @@ function launchLetterParticles(){
  for(let i=0;i<12;i++)setTimeout(makeParticle,i*170);
  letterParticleTimer=setInterval(makeParticle,650);
 }
-function syncLetterMusic(){
- const audio=document.getElementById("backgroundMusic"),scene=document.getElementById("letterScene");
- if(scene&&audio)scene.classList.toggle("music-playing",!audio.paused&&!audio.ended);
-}
-const letterMusic=document.getElementById("backgroundMusic");
-if(letterMusic)["play","pause","ended"].forEach(eventName=>letterMusic.addEventListener(eventName,syncLetterMusic));
 function openEnvelopeLetter(){
  const envelope=document.getElementById("interactiveEnvelope");
  if(!envelope||envelope.classList.contains("is-open"))return;
@@ -203,7 +187,7 @@ function openEnvelopeLetter(){
  const heart=document.getElementById("letterCinematicHeart"),secret=document.getElementById("letterSecretLine");
  text.textContent="";cursor.style.display="inline-block";signature.classList.remove("show");if(secret)secret.classList.remove("show");
  next.hidden=true;envelopeTypingIndex=0;envelopeTypingActive=true;hint.textContent="The letter is opening...";
- syncLetterMusic();launchLetterParticles();
+ launchLetterParticles();
  const typeNext=()=>{
   if(!envelopeTypingActive||!envelope.classList.contains("is-open"))return;
   if(envelopeTypingIndex<SETTINGS.LETTER.length){
@@ -238,35 +222,6 @@ if(typeof PHOTOS!=="undefined"&&PHOTOS.length){
   card.textContent="";const image=document.createElement("img");image.src=photo.src;image.alt=photo.caption||"A saved memory";
   const caption=document.createElement("small");caption.textContent=photo.caption||"a little memory";card.append(image,caption);card.classList.add("has-real-photo");
  });
-}
-
-/* TYPEWRITER LETTER */
-let typingTimer=null,typingIndex=0,isTyping=false;
-function startTypewriter(){
- clearInterval(typingTimer);
- const target=document.getElementById("letterContent");
- target.textContent="";
- typingIndex=0;
- document.getElementById("letterNext").style.display="none";
- document.getElementById("skipTyping").style.display="inline-block";
- document.getElementById("letterCursor").style.display="inline-block";
- isTyping=true;
- const text=SETTINGS.LETTER;
- typingTimer=setInterval(()=>{
-  if(typingIndex<text.length){
-   target.textContent+=text.charAt(typingIndex++);
-  }else finishTyping();
- },45);
-}
-function finishTyping(){
- if(!isTyping)return;
- clearInterval(typingTimer);
- typingTimer=null;
- document.getElementById("letterContent").textContent=SETTINGS.LETTER;
- document.getElementById("letterNext").style.display="inline-block";
- document.getElementById("skipTyping").style.display="none";
- document.getElementById("letterCursor").style.display="none";
- isTyping=false;
 }
 
 /* BUILD PHOTO GALLERY */
@@ -815,17 +770,6 @@ updateCountdown();
 updateGiftLock();
 setInterval(()=>{updateCountdown();updateGiftLock();updateEventCountdowns()},1000);
 
-/* Load the selected music file and advance through any configured playlist. */
-let currentTrackIndex=0;
-function loadTrack(index,autoplay=false){
- if(!Array.isArray(MUSIC_PLAYLIST)||!MUSIC_PLAYLIST.length)return;
- currentTrackIndex=(index+MUSIC_PLAYLIST.length)%MUSIC_PLAYLIST.length;
- music.src=MUSIC_PLAYLIST[currentTrackIndex].src;
- if(autoplay)playMusic();
-}
-music.addEventListener("ended",()=>{if(MUSIC_PLAYLIST.length>1)loadTrack(currentTrackIndex+1,true)});
-loadTrack(0,false);
-
 /* GRAND FINALE SPARKLE BURSTS */
 const finaleScreen=document.getElementById("finalScreen");
 const finaleBurst=document.getElementById("finaleBurst");
@@ -983,8 +927,7 @@ function restart(){
  clearInterval(typingTimer);typingTimer=null;isTyping=false;
  stopSlideshow();
  document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
- music.pause();music.currentTime=0;
- document.getElementById("passwordInput").value="";
+  document.getElementById("passwordInput").value="";
  document.getElementById("message").textContent="";
  showScreen("openingScreen");
 }
@@ -1035,26 +978,6 @@ if(matchMedia("(max-width:600px)").matches){document.body.classList.add("mobile-
  }
  field.appendChild(fragment);
 })();
-
-/* GENTLE SPARKLE TRAIL ON POINTER / TOUCH */
-let sparkleThrottle=0;
-function addPointerSparkle(x,y){
- const now=Date.now();
- if(now-sparkleThrottle<95)return;
- sparkleThrottle=now;
- const sparkle=document.createElement("span");
- sparkle.className="click-heart";
- sparkle.textContent=["✦","✧","💗","✨"][Math.floor(Math.random()*4)];
- sparkle.style.left=x+"px";
- sparkle.style.top=y+"px";
- sparkle.style.color="#ffd1ec";
- sparkle.style.fontSize=(10+Math.random()*13)+"px";
- document.body.appendChild(sparkle);
- setTimeout(()=>sparkle.remove(),1150);
-}
-/* Continuous pointer sparkles disabled to reduce background work. */
-
-
 
 /* Floating signature animation shown across every screen. */
 function startYourLoveSahilAnimation(){

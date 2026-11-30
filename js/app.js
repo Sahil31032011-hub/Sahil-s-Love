@@ -956,10 +956,6 @@ window.addEventListener("message",event=>{
  showScreen("envelopeScreen");
 });
 
-/* Add a subtle glow pulse to the letter while it types. */
-const letterPanel=document.querySelector(".love-letter");
-const originalStartTypewriter=startTypewriter;
-startTypewriter=function(){letterPanel.classList.remove("letter-glow");originalStartTypewriter();};
 /* Keep background effects lightweight on smaller screens. */
 if(matchMedia("(max-width:600px)").matches){document.body.classList.add("mobile-effects");}
 

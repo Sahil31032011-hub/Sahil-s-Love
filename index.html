@@ -11,8 +11,6 @@
 <div id="starField" aria-hidden="true"></div>
 <div id="yourLoveSahilLayer" aria-hidden="true"></div>
 
-<audio id="backgroundMusic" loop preload="metadata"><source src="music/lovemusic.mp3" type="audio/mpeg"></audio>
-
 <section id="lockScreen" class="screen active">
 <div class="heart">💗</div><h1 class="glow">A Little Surprise</h1>
 <p>Someone has prepared something special for you...</p>
@@ -73,13 +71,6 @@
  <p id="envelopeTypingHint" class="envelope-caption" aria-live="polite">Tap the envelope to open your letter.</p>
  <div class="controls"><button class="main-btn" id="envelopeContinue" onclick="showScreen('photoScreen')" hidden>SEE THE MEMORIES ✨</button></div>
  </div></section>
-
-<section id="letterScreen" class="screen">
-<div class="content"><h2 class="section-title letter-glow">A Little Letter 💌</h2>
-<div class="love-letter"><div id="letterContent" class="typewriter-text"></div><span class="cursor" id="letterCursor">|</span></div>
-<div class="controls"><button class="main-btn" id="skipTyping" onclick="finishTyping()">SKIP TYPING</button>
-<button class="main-btn" id="letterNext" onclick="showScreen('photoScreen')" style="display:none">SEE THE MEMORIES ✨</button></div>
-</div></section>
 
 <section id="photoScreen" class="screen"><div class="content">
 <h2 class="section-title">Beautiful Memories 📸</h2><p>Every picture holds a special moment.</p>

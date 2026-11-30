@@ -983,7 +983,20 @@ document.addEventListener("click",event=>{
  setTimeout(()=>heart.remove(),1150);
 });
 /* Give the opening a gentle reveal when the password is accepted. */
-window.addEventListener("message",event=>{const frame=document.getElementById("parallaxJourneyFrame");if(!frame||event.source!==frame.contentWindow)return;if(event.data&&event.data.type==="sahils-love-parallax-done"){showScreen("envelopeScreen");}});
+window.addEventListener("message",event=>{
+ const frame=document.getElementById("parallaxJourneyFrame");
+ if(!frame||event.source!==frame.contentWindow)return;
+ if(!event.data||event.data.type!=="sahils-love-parallax-done")return;
+ try{
+  showScreen("envelopeScreen");
+ }catch(error){
+  console.error("Envelope screen transition failed:",error);
+  document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
+  const envelope=document.getElementById("envelopeScreen");
+  if(envelope)envelope.classList.add("active");
+  try{resetEnvelopeLetter();}catch(resetError){console.error("Envelope reset failed:",resetError);}
+ }
+});
 
 /* Add a subtle glow pulse to the letter while it types. */
 const letterPanel=document.querySelector(".love-letter");

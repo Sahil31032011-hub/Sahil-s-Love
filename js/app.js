@@ -918,7 +918,7 @@ document.addEventListener("click",event=>{
  setTimeout(()=>heart.remove(),1150);
 });
 /* Give the opening a gentle reveal when the password is accepted. */
-window.addEventListener("message",event=>{if(event.origin!==window.location.origin)return;if(event.data&&event.data.type==="sahils-love-parallax-done")showScreen("envelopeScreen")});
+window.addEventListener("message",event=>{const frame=document.getElementById("parallaxJourneyFrame");if(!frame||event.source!==frame.contentWindow)return;if(event.data&&event.data.type==="sahils-love-parallax-done"){showScreen("envelopeScreen");}});
 const originalUnlock=unlock;
 unlock=function(){
  const before=document.getElementById("passwordInput").value;

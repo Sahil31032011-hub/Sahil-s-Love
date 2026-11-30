@@ -119,7 +119,7 @@ function showScreen(id,remember=true){
  if(backButton)backButton.hidden=screenHistory.length===0;
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  document.getElementById(id).classList.add("active");
- if(id==="parallaxScreen"){const frame=document.getElementById("parallaxJourneyFrame");if(frame&&frame.dataset.loaded!=="yes"){frame.dataset.loaded="yes";frame.src=frame.dataset.src}}
+ if(id==="parallaxScreen"){const frame=document.getElementById("parallaxJourneyFrame");if(frame){try{const win=frame.contentWindow;if(win&&win.ScrollTrigger){requestAnimationFrame(()=>{win.ScrollTrigger.refresh();win.scrollTo(0,0);});}}catch(error){console.warn("Parallax refresh skipped:",error);}}}
  if(id==="albumScreen"){if(!document.querySelector("#albumGrid li"))buildAlbum();requestAnimationFrame(()=>initAlbumScrollAnimation())}
  const homeButton=document.getElementById("homeNavButton");
  if(homeButton)homeButton.classList.toggle("is-visible",!["lockScreen","openingScreen"].includes(id));

@@ -24,7 +24,7 @@ Keep the CSS and JavaScript paths in `index.html` unchanged unless you also move
 
 ## Features
 
-- Password-entry screen
+- Introductory entry screen (not authentication)
 - Animated opening and secret envelope
 - Typewriter-style letter
 - Photo gallery with an enlarged viewer and slideshow
@@ -45,7 +45,7 @@ The current browser countdown in `index.html` uses the visitor's device clock. T
 
 ## Personalize the website
 
-Open `js/app.js` and find the `SETTINGS` object. Change the placeholder values, including `PASSWORD`, `NAME`, `YOUR_NAME`, `HER_NAME`, `OPENING_MESSAGE`, `LETTER`, `FINAL_MESSAGE`, `NAME_REVEAL_MESSAGE` and `SPECIAL_MESSAGE`.
+Open `js/app.js` and find the `SETTINGS` object. Change the placeholder values, including `NAME`, `YOUR_NAME`, `HER_NAME`, `OPENING_MESSAGE`, `LETTER`, `FINAL_MESSAGE`, `NAME_REVEAL_MESSAGE` and `SPECIAL_MESSAGE`.
 
 The countdown settings are separate constants in `js/app.js`, not properties of `SETTINGS`:
 
@@ -93,7 +93,7 @@ The opening screen now links to seven additional experiences:
 
 The special message and mystery gift both check the main `COUNTDOWN_TARGET` timestamp before opening. The main countdown should include the correct timezone offset; for India, use `+05:30`, for example `2027-01-01T00:00:00+05:30`.
 
-The browser countdown still uses the visitor's device clock. The optional Flask API is not connected to the website yet, so this is a client-side lock rather than a server-enforced security boundary. The password screen and countdown do not protect publicly committed media or source code.
+The browser countdown still uses the visitor's device clock. The optional Flask API is not connected to the website yet, so this is a client-side lock rather than a server-enforced security boundary. The entry screen is only a navigation transition, and the countdown is client-side. Neither is an authentication or security boundary. Never commit passwords, private photos, private videos or personal information to a public repository.
 
 To test the lock without waiting, temporarily set `COUNTDOWN_TARGET` to a time a few minutes in the future. Confirm that the special-message button and gift are unavailable before that time, then wait until the countdown reaches zero and confirm both unlock. Restore your intended date afterwards.
  
@@ -135,7 +135,7 @@ For a more realistic test, run the folder with a local static web server and tes
 
 ## Important privacy note
 
-If this repository or its GitHub Pages site is public, files committed to it—including photos, videos, music and page source—may be accessible to other people. The password screen is only a front-end gate; it does not provide real security or hide files from someone who can inspect the website or repository. Only upload media and personal information that you have permission to share.
+If this repository or its GitHub Pages site is public, files committed to it—including photos, videos, music and page source—may be accessible to other people. The entry screen is not authentication and does not hide files from anyone who can inspect the website or repository. Only upload media and personal information that you have permission to share.
 
 ## Built with
 

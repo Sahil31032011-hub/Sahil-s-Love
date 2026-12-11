@@ -93,7 +93,7 @@ The opening screen now links to seven additional experiences:
 
 The special message and mystery gift both check the main `COUNTDOWN_TARGET` timestamp before opening. The main countdown should include the correct timezone offset; for India, use `+05:30`, for example `2027-01-01T00:00:00+05:30`.
 
-The browser countdown still uses the visitor's device clock. The optional Flask API is not connected to the website yet, so this is a client-side lock rather than a server-enforced security boundary. The entry screen is only a navigation transition, and the countdown is client-side. Neither is an authentication or security boundary. Never commit passwords, private photos, private videos or personal information to a public repository.
+The browser countdown still uses the visitor's device clock. The optional Flask API is not connected to the website yet, so this is a client-side countdown gate rather than a server-enforced security boundary. The entry screen is only a navigation transition, and the countdown is client-side. Neither is an authentication or security boundary. Never commit passwords, private photos, private videos or personal information to a public repository.
 
 To test the lock without waiting, temporarily set `COUNTDOWN_TARGET` to a time a few minutes in the future. Confirm that the special-message button and gift are unavailable before that time, then wait until the countdown reaches zero and confirm both unlock. Restore your intended date afterwards.
  

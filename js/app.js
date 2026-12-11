@@ -1,6 +1,5 @@
 /* CUSTOMIZE THESE SETTINGS */
 const SETTINGS={
- PASSWORD:"love123",
  NAME:"Someone Special",
  OPENING_MESSAGE:"This little surprise was created just for you.",
  LETTER:`Dear Someone Special,
@@ -87,17 +86,10 @@ function replayNameReveal(){
 /* Persistent Spotify embed URL. */
 const SPOTIFY_EMBED_URL="https://open.spotify.com/embed/playlist/5HNN0651C5N5zFp7qcI3vM?utm_source=generator";
 
-/* PASSWORD */
+/* PUBLIC DEMO ENTRY — this is a navigation screen, not an authentication boundary. */
 function unlock(){
- const entered=document.getElementById("passwordInput").value;
- if(entered!==SETTINGS.PASSWORD){
-  document.getElementById("message").textContent="Incorrect password. Try again.";
-  return;
- }
- document.getElementById("message").textContent="";
  showScreen("parallaxScreen");
 }
-document.getElementById("passwordInput").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
 
 /* SCREEN NAVIGATION */
 // Keep the hidden parallax iframe idle until the user enters that screen.

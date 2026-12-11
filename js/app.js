@@ -922,7 +922,6 @@ function restart(){
  clearInterval(typingTimer);typingTimer=null;isTyping=false;
  stopSlideshow();
  document.querySelectorAll("#videoGallery video").forEach(v=>v.pause());
-  document.getElementById("passwordInput").value="";
  document.getElementById("message").textContent="";
  showScreen("openingScreen");
 }
@@ -940,7 +939,7 @@ document.addEventListener("click",event=>{
  document.body.appendChild(heart);
  setTimeout(()=>heart.remove(),1150);
 });
-/* Give the opening a gentle reveal when the password is accepted. */
+/* Give the opening a gentle reveal when the visitor enters the experience. */
 window.addEventListener("message",event=>{
  const frame=document.getElementById("parallaxJourneyFrame");
  if(!frame||event.source!==frame.contentWindow)return;
